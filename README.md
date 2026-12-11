@@ -99,7 +99,7 @@ max_width: 700
 entities:
   pv_dc1: sensor.meine_pv_ost           # PV 1 Ost (optional - ohne Entry keine Box)
   pv_dc2: sensor.meine_pv_west          # PV 2 West (optional - ohne Entry keine Box)
-  wr_dc3: sensor.mein_string_sued       # PV 3 Süd (optional - ohne Entry kein Block)
+  wr_dc3: sensor.mein_string_sued       # PV 3 (optional - ohne Entry kein Block)
   wr_dc4: sensor.mein_string_vierter    # PV 4 (optional - ohne Entry kein Block)
   wr_ac: sensor.mein_wr                 # Default: sensor.wechselrichter_ac_power
   front_ac: sensor.zweite_anlage        # Default: sensor.opendtu_ac_power
@@ -123,9 +123,9 @@ entities:
   export_day: sensor.einspeisung_tag    # Default: sensor.keller_wye_..._einspeisung_tag (Wh)
   sun: sun.meine_sonne                  # Default: sun.sun
 labels:
-  pv1_title: "Dach Südost"             # PV 1 Titel, Default: "PV Ost"
+  pv1_title: "Dach Südost"             # PV 1 Titel, Default: "PV 1"
   pv1_sub: "5,98 kWp"                  # Default: "6,15 kWp"
-  pv2_title: "Dach Südwest"            # PV 2 Titel, Default: "PV West"
+  pv2_title: "Dach Südwest"            # PV 2 Titel, Default: "PV 2"
   pv2_sub: "5,98 kWp"                  # Default: "6,15 kWp"
   wr3_title: "PV Süd"                  # Default: "PV Süd" (nur mit wr_dc3 sichtbar)
   wr3_sub: "4,60 kWp"                  # Default: leer (Zeile wird ausgeblendet)
@@ -152,8 +152,8 @@ labels:
 | Key | Default-Entität | Bedeutung |
 |---|---|---|
 | `sun` | `sun.sun` | Sonnenstand (Elevation/Azimut) |
-| `pv_dc1` | *(kein Default — optional)* | PV 1 Ost (DC); Box nur sichtbar wenn gesetzt |
-| `pv_dc2` | *(kein Default — optional)* | PV 2 West (DC); Box nur sichtbar wenn gesetzt |
+| `pv_dc1` | *(kein Default — optional)* | PV 1 (DC); Box nur sichtbar wenn gesetzt |
+| `pv_dc2` | *(kein Default — optional)* | PV 2 (DC); Box nur sichtbar wenn gesetzt |
 | `wr_ac` | `sensor.wechselrichter_ac_power` | WR AC-Leistung (<0 = lädt Speicher) |
 | `front_ac` | `sensor.opendtu_ac_power` | Zweite PV-Anlage / Eigenproduktion (AC) |
 | `front_ch1` … `front_ch4` | `sensor.front_ch1_power` … | Kanäle der zweiten Anlage |

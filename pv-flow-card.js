@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261211v';
+const PVC_VERSION = '20261211w';
 window.pvFlowCardVersion = PVC_VERSION;
 
 class PvFlowCard extends HTMLElement {
@@ -205,7 +205,7 @@ class PvFlowCard extends HTMLElement {
     if (charging || allFlows) flows += flow('c', 293, 276, 293, 334, CHG, charging ? -battP : 35);
     if (discharging || allFlows) flows += flow('d', 317, 334, 317, 276, DIS, discharging ? battP : 35);
 
-    if (ostOn) svg += box(90, 98, 140, 60, lbl(160, 118, sl('pv1_title', 'PV Ost'), 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, sl('pv1_sub', '6,15 kWp'), 10, sec));
+    if (ostOn) svg += box(90, 98, 140, 60, lbl(160, 118, sl('pv1_title', 'PV 1'), 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, sl('pv1_sub', '6,15 kWp'), 10, sec));
     // Optionaler WR-Block zwischen PV Ost und PV West: gleicher Stil wie Ost/West
     // (Titel, DC-Wert groß, kWp-Unterschrift) — kein eigener AC-Wert
     if (wr3On) {
@@ -217,7 +217,7 @@ class PvFlowCard extends HTMLElement {
       const wr4Sub = sl('wr4_sub', '');
       svg += box(94, 284, 136, 60, lbl(162, 304, sl('wr4_title', 'PV 4'), 13, sec) + lbl(162, 326, f(wrDc4) + ' W', 17, '', 700) + (wr4Sub ? lbl(162, 339, wr4Sub, 10, sec) : ''));
     }
-    if (westOn) svg += box(430, 98, 140, 60, lbl(500, 118, sl('pv2_title', 'PV West'), 13, sec) + lbl(500, 140, f(dcWest) + ' W', 17, '', 700) + lbl(500, 153, sl('pv2_sub', '6,15 kWp'), 10, sec));
+    if (westOn) svg += box(430, 98, 140, 60, lbl(500, 118, sl('pv2_title', 'PV 2'), 13, sec) + lbl(500, 140, f(dcWest) + ' W', 17, '', 700) + lbl(500, 153, sl('pv2_sub', '6,15 kWp'), 10, sec));
     // Nur belegte Kanäle anzeigen (verfügbare Entität UND Wert != 0); leere Kanäle entfallen
     // Front-PV-Kanäle: 2 Zeilen, pro Zeile max. 2 Kanäle
     const chList = [['front_ch1', ch1], ['front_ch2', ch2], ['front_ch3', ch3], ['front_ch4', ch4]];
@@ -374,10 +374,10 @@ class PvFlowCardEditor extends HTMLElement {
     return {
       entities: [
         { cat: 'Kostal WR', items: [
-          this._ent('pv_dc1', 'PV 1 Ost (DC, optional)', '', 'sensor.wechselrichter_dc1_power'),
-          this._ent('pv_dc2', 'PV 2 West (DC, optional)', '', 'sensor.wechselrichter_dc2_power'),
-          this._ent('wr_dc3', 'PV 3 Süd (DC, optional)', '', 'sensor.mein_dritter_string'),
-          this._ent('wr_dc4', 'PV 4 (DC, optional)', '', 'sensor.mein_vierter_string'),
+          this._ent('pv_dc1', 'PV 1 (DC, optional)', '', 'sensor.dein_erster_string'),
+          this._ent('pv_dc2', 'PV 2 (DC, optional)', '', 'sensor.dein_zweiter_string'),
+          this._ent('wr_dc3', 'PV 3 (DC, optional)', '', 'sensor.dein_dritter_string'),
+          this._ent('wr_dc4', 'PV 4 (DC, optional)', '', 'sensor.dein_vierter_string'),
           this._ent('wr_ac', 'WR AC', 'sensor.wechselrichter_ac_power'),
           this._ent('battery_power', 'Batterie Leistung', 'sensor.wechselrichter_battery_power'),
           this._ent('battery_soc', 'Batterie SoC', 'sensor.wechselrichter_battery_soc'),
@@ -411,9 +411,9 @@ class PvFlowCardEditor extends HTMLElement {
       labels: [
         { cat: 'Kostal WR', items: [
           this._lbl('wr_title', 'WR Titel', 'Kostal WR'),
-          this._lbl('pv1_title', 'PV 1 Titel', 'PV Ost'),
+          this._lbl('pv1_title', 'PV 1 Titel', 'PV 1'),
           this._lbl('pv1_sub', 'PV 1 Sub', '6,15 kWp'),
-          this._lbl('pv2_title', 'PV 2 Titel', 'PV West'),
+          this._lbl('pv2_title', 'PV 2 Titel', 'PV 2'),
           this._lbl('pv2_sub', 'PV 2 Sub', '6,15 kWp'),
           this._lbl('wr3_title', 'PV 3 Titel', 'PV Süd'),
           this._lbl('wr3_sub', 'PV 3 Sub (kWp)', '', '4,60 kWp'),
