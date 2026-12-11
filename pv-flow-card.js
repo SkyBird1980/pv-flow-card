@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261212a';
+const PVC_VERSION = '20261212b';
 window.pvFlowCardVersion = PVC_VERSION;
 
 class PvFlowCard extends HTMLElement {
@@ -76,7 +76,7 @@ class PvFlowCard extends HTMLElement {
     const discharging = battP > 20;
     const exporting = grid < -15;
     const importing = grid > 15;
-    const kDay = n(eid('kostal_day')) + n(eid('kostal_day2')); // WR-Ertrag heute (kWh)
+    const kDay = n(eid('kostal_day')) + n(eid('kostal_day2')) + n(eid('wr_dc3_day')) + n(eid('wr_dc4_day')); // WR-Ertrag heute inkl. optionaler Strings 3+4 (kWh)
     const fDay = n(eid('bkw_day')); // Zweitanlagen-Ertrag heute (kWh)
     const expDay = n(eid('export_day')) / 1000; // Einspeisung heute (Wh -> kWh)
     const hoymilesSurplus = Math.max(0, bkw - house); // Überschuss -> Kostal WR -> BYD-Akku
@@ -388,6 +388,8 @@ class PvFlowCardEditor extends HTMLElement {
           this._ent('autarky_day', 'Autarkie heute', 'sensor.wechselrichter_autarky_day'),
           this._ent('kostal_day', 'WR Ertrag Tag 1', 'sensor.wechselrichter_energy_pv1_day'),
           this._ent('kostal_day2', 'WR Ertrag Tag 2', 'sensor.wechselrichter_energy_pv2_day'),
+          this._ent('wr_dc3_day', 'PV 3 Ertrag Tag (optional)', '', 'sensor.dein_dritter_string_tag'),
+          this._ent('wr_dc4_day', 'PV 4 Ertrag Tag (optional)', '', 'sensor.dein_vierter_string_tag'),
         ] },
         { cat: 'Balkonkraftwerk (OpenDTU)', items: [
           this._ent('bkw_ac', 'BKW AC', 'sensor.opendtu_ac_power'),

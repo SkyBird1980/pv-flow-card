@@ -100,7 +100,9 @@ entities:
   pv_dc1: sensor.meine_pv_ost           # PV 1 Ost (optional - ohne Entry keine Box)
   pv_dc2: sensor.meine_pv_west          # PV 2 West (optional - ohne Entry keine Box)
   wr_dc3: sensor.mein_string_sued       # PV 3 (optional - ohne Entry kein Block)
+  wr_dc3_day: sensor.mein_string_sued_tag  # PV 3 Tagesertrag kWh (optional - zaehlt zu "Kostal heute")
   wr_dc4: sensor.mein_string_vierter    # PV 4 (optional - ohne Entry kein Block)
+  wr_dc4_day: sensor.mein_string_vierter_tag  # PV 4 Tagesertrag kWh (optional - zaehlt zu "Kostal heute")
   wr_ac: sensor.mein_wr                 # Default: sensor.wechselrichter_ac_power
   bkw_ac: sensor.zweite_anlage        # Default: sensor.opendtu_ac_power
   bkw_ch1: sensor.ch1                 # Default: sensor.bkw_ch1_power
@@ -170,6 +172,7 @@ labels:
 | `house` | `sensor.hausenergie_geglattet` | Hausverbrauch (geglättet) |
 | `autarky_day` | `sensor.wechselrichter_autarky_day` | Autarkie heute % |
 | `kostal_day` / `kostal_day2` | `sensor.wechselrichter_energy_pv1_day` / `..._pv2_day` | Tageserträge |
+| `wr_dc3_day` / `wr_dc4_day` | *(kein Default — optional)* | Tagesertrag PV 3 / PV 4; addiert auf „Kostal heute“ |
 | `bkw_day` | `sensor.opendtu_yield_day` | Tagesertrag zweite Anlage |
 | `export_day` | `sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag` | Einspeisung heute (Wh) |
 
