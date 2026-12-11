@@ -169,9 +169,13 @@ class PvFlowCard extends HTMLElement {
     const allFlows = !!(cfg.show_all_arrows);
     // Optionaler WR-Block (3. Kostal-String): nur wenn Entitaet wr_dc3 konfiguriert
     const wr3On = !!(cfg.entities && cfg.entities.wr_dc3);
+    // PV Ost/West sind optional wie wr3: Box + Pfeil nur, wenn die Entität
+    // in der Config gesetzt ist (kein Default-Rendering mit „0 W“)
+    const ostOn = !!(cfg.entities && cfg.entities.pv_dc_ost);
+    const westOn = !!(cfg.entities && cfg.entities.pv_dc_west);
     // PV -> Kostal (Ost links, West Mitte; wenn WR3-Block aktiv, schiebt sich West nach rechts)
-    flows += flow('a', 160, 158, 268, 212, AMBER, dcOst);
-    flows += flow('a', wr3On ? 500 : 450, 158, 342, 212, AMBER, dcWest);
+    if (ostOn) flows += flow('a', 160, 158, 268, 212, AMBER, dcOst);
+    if (westOn) flows += flow('a', wr3On ? 500 : 450, 158, 342, 212, AMBER, dcWest);
     // WR3-Block (theoretischer 3. Kostal-String) -> Kostal WR: DC-Pfeil wie bei Ost/West
     if (wr3On) flows += flow('a', 334, 158, 322, 212, AMBER, wrDc3);
     // Kostal -> Haus
@@ -198,14 +202,14 @@ class PvFlowCard extends HTMLElement {
     if (charging || allFlows) flows += flow('c', 293, 276, 293, 334, CHG, charging ? -battP : 35);
     if (discharging || allFlows) flows += flow('d', 317, 334, 317, 276, DIS, discharging ? battP : 35);
 
-    svg += box(90, 98, 140, 60, lbl(160, 118, sl('pv_ost_title', 'PV Ost'), 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, sl('pv_ost_sub', '6,15 kWp'), 10, sec));
+    if (ostOn) svg += box(90, 98, 140, 60, lbl(160, 118, sl('pv_ost_title', 'PV Ost'), 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, sl('pv_ost_sub', '6,15 kWp'), 10, sec));
     // Optionaler WR-Block zwischen PV Ost und PV West: gleicher Stil wie Ost/West
     // (Titel, DC-Wert groß, kWp-Unterschrift) — kein eigener AC-Wert
     if (wr3On) {
       const wr3Sub = sl('wr3_sub', '');
       svg += box(266, 98, 136, 60, lbl(334, 118, sl('wr3_title', 'PV Süd'), 13, sec) + lbl(334, 140, f(wrDc3) + ' W', 17, '', 700) + (wr3Sub ? lbl(334, 153, wr3Sub, 10, sec) : ''));
     }
-    svg += box(430, 98, 140, 60, lbl(500, 118, sl('pv_west_title', 'PV West'), 13, sec) + lbl(500, 140, f(dcWest) + ' W', 17, '', 700) + lbl(500, 153, sl('pv_west_sub', '6,15 kWp'), 10, sec));
+    if (westOn) svg += box(430, 98, 140, 60, lbl(500, 118, sl('pv_west_title', 'PV West'), 13, sec) + lbl(500, 140, f(dcWest) + ' W', 17, '', 700) + lbl(500, 153, sl('pv_west_sub', '6,15 kWp'), 10, sec));
     // Nur belegte Kanäle anzeigen (verfügbare Entität UND Wert != 0); leere Kanäle entfallen
     // Front-PV-Kanäle: 2 Zeilen, pro Zeile max. 2 Kanäle
     const chList = [['front_ch1', ch1], ['front_ch2', ch2], ['front_ch3', ch3], ['front_ch4', ch4]];

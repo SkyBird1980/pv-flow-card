@@ -96,8 +96,8 @@ footer: false
 aspect: 1.7
 max_width: 700
 entities:
-  pv_dc_ost: sensor.meine_pv_ost        # Default: sensor.wechselrichter_dc1_power
-  pv_dc_west: sensor.meine_pv_west      # Default: sensor.wechselrichter_dc2_power
+  pv_dc_ost: sensor.meine_pv_ost        # optional — ohne Entry keine PV-Ost-Box
+  pv_dc_west: sensor.meine_pv_west      # optional — ohne Entry keine PV-West-Box
   wr_ac: sensor.mein_wr                 # Default: sensor.wechselrichter_ac_power
   front_ac: sensor.zweite_anlage        # Default: sensor.opendtu_ac_power
   front_ch1: sensor.ch1                 # Default: sensor.front_ch1_power
@@ -147,8 +147,8 @@ labels:
 | Key | Default-Entität | Bedeutung |
 |---|---|---|
 | `sun` | `sun.sun` | Sonnenstand (Elevation/Azimut) |
-| `pv_dc_ost` | `sensor.wechselrichter_dc1_power` | PV Ost (DC) |
-| `pv_dc_west` | `sensor.wechselrichter_dc2_power` | PV West (DC) |
+| `pv_dc_ost` | *(kein Default — optional)* | PV Ost (DC); Box nur sichtbar wenn gesetzt |
+| `pv_dc_west` | *(kein Default — optional)* | PV West (DC); Box nur sichtbar wenn gesetzt |
 | `wr_ac` | `sensor.wechselrichter_ac_power` | WR AC-Leistung (<0 = lädt Speicher) |
 | `front_ac` | `sensor.opendtu_ac_power` | Zweite PV-Anlage / Eigenproduktion (AC) |
 | `front_ch1` … `front_ch4` | `sensor.front_ch1_power` … | Kanäle der zweiten Anlage |
