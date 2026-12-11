@@ -181,11 +181,10 @@ class PvFlowCard extends HTMLElement {
     // OpenDTU-Überschuss -> Kostal WR (lädt BYD-Akku) — führt unter der PV-West-Fläche entlang
     const spX1 = 690, spY1 = 168, spX2 = 382, spY2 = 225;
     if (surplusToBatt || allFlows) flows += flow('b', spX1, spY1, spX2, spY2, AC, surplusToBatt ? hoymilesSurplus : 60);
-    // Batterie: Lädt von links, entlädt nach rechts — an der Batterieklemme
-    // (seitlich am Batteriekasten, links/rechts von der Mitte, oben am Kasten)
-    const bTopY = 338, bMidY = 397;
-    if (charging || allFlows) flows += flow('c', 252, bTopY, 270, bTopY + 40, CHG, charging ? -battP : 35);
-    if (discharging || allFlows) flows += flow('d', 338, bTopY + 40, 358, bTopY, DIS, discharging ? battP : 35);
+    // Batterie: Pfeile kommen wie zuvor vom Kostal WR, docken oben an der Batterie
+    // aber leicht versetzt an (Laden links, Entladen rechts von der Mitte)
+    if (charging || allFlows) flows += flow('c', 293, 276, 293, 334, CHG, charging ? -battP : 35);
+    if (discharging || allFlows) flows += flow('d', 317, 334, 317, 276, DIS, discharging ? battP : 35);
 
     svg += box(90, 98, 140, 60, lbl(160, 118, sl('pv_ost_title', 'PV Ost'), 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, sl('pv_ost_sub', '6,15 kWp'), 10, sec));
     // Optionaler WR-Block zwischen PV Ost und PV West: gleicher Stil wie Ost/West
