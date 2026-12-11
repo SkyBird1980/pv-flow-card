@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261211x';
+const PVC_VERSION = '20261211y';
 window.pvFlowCardVersion = PVC_VERSION;
 
 class PvFlowCard extends HTMLElement {
@@ -22,12 +22,12 @@ class PvFlowCard extends HTMLElement {
     const DEFAULT_ENTITIES = {
       sun: 'sun.sun',
       wr_ac: 'sensor.wechselrichter_ac_power',
-      front_ac: 'sensor.opendtu_ac_power',
-      front_ch1: 'sensor.front_ch1_power',
-      front_ch2: 'sensor.front_ch2_power',
-      front_ch3: 'sensor.front_ch3_power',
-      front_ch4: 'sensor.front_ch4_power',
-      front_dc: 'sensor.opendtu_dc_power',
+      bkw_ac: 'sensor.opendtu_ac_power',
+      bkw_ch1: 'sensor.bkw_ch1_power',
+      bkw_ch2: 'sensor.bkw_ch2_power',
+      bkw_ch3: 'sensor.bkw_ch3_power',
+      bkw_ch4: 'sensor.bkw_ch4_power',
+      bkw_dc: 'sensor.opendtu_dc_power',
       battery_power: 'sensor.wechselrichter_battery_power',
       battery_soc: 'sensor.wechselrichter_battery_soc',
       battery_kwh: 'number.batterie_kapazitat_aktuell',
@@ -40,7 +40,7 @@ class PvFlowCard extends HTMLElement {
       autarky_day: 'sensor.wechselrichter_autarky_day',
       kostal_day: 'sensor.wechselrichter_energy_pv1_day',
       kostal_day2: 'sensor.wechselrichter_energy_pv2_day',
-      front_day: 'sensor.opendtu_yield_day',
+      bkw_day: 'sensor.opendtu_yield_day',
       export_day: 'sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag',
     };
     const eid = (k) => (cfg.entities && cfg.entities[k]) || DEFAULT_ENTITIES[k] || k;
@@ -51,14 +51,14 @@ class PvFlowCard extends HTMLElement {
     const dcOst = n(eid('pv_dc1'));
     const dcWest = n(eid('pv_dc2'));
     const kAc = n(eid('wr_ac'));
-    const front = n(eid('front_ac'));
-    const ch1 = n(eid('front_ch1'));
+    const bkw = n(eid('bkw_ac'));
+    const ch1 = n(eid('bkw_ch1'));
     const wrDc3 = n(eid('wr_dc3'));
     const wrDc4 = n(eid('wr_dc4'));
-    const ch2 = n(eid('front_ch2'));
-    const ch3 = n(eid('front_ch3'));
-    const ch4 = n(eid('front_ch4'));
-    const odOnline = ok(eid('front_ac')) || ok(eid('front_ch1'));
+    const ch2 = n(eid('bkw_ch2'));
+    const ch3 = n(eid('bkw_ch3'));
+    const ch4 = n(eid('bkw_ch4'));
+    const odOnline = ok(eid('bkw_ac')) || ok(eid('bkw_ch1'));
     const battP = n(eid('battery_power'));
     const soc = Math.max(0, Math.min(100, n(eid('battery_soc'))));
     const kwh = n(eid('battery_kwh'));
@@ -70,16 +70,16 @@ class PvFlowCard extends HTMLElement {
     const vC = n(eid('grid_v_c'));
     const house = n(eid('house'));
     const autarky = n(eid('autarky_day'));
-    const pvDc = dcOst + dcWest + n(eid('front_dc'));
+    const pvDc = dcOst + dcWest + n(eid('bkw_dc'));
     const f = (v) => Math.round(v).toLocaleString('de-DE');
     const charging = battP < -20;
     const discharging = battP > 20;
     const exporting = grid < -15;
     const importing = grid > 15;
     const kDay = n(eid('kostal_day')) + n(eid('kostal_day2')); // WR-Ertrag heute (kWh)
-    const fDay = n(eid('front_day')); // Zweitanlagen-Ertrag heute (kWh)
+    const fDay = n(eid('bkw_day')); // Zweitanlagen-Ertrag heute (kWh)
     const expDay = n(eid('export_day')) / 1000; // Einspeisung heute (Wh -> kWh)
-    const hoymilesSurplus = Math.max(0, front - house); // Überschuss -> Kostal WR -> BYD-Akku
+    const hoymilesSurplus = Math.max(0, bkw - house); // Überschuss -> Kostal WR -> BYD-Akku
     const surplusToBatt = hoymilesSurplus > 30 && charging && kAc < 0; // Kostal lädt BYD und bezieht AC (negative AC-Leistung)
     const sec = 'var(--secondary-text-color)';
     const AMBER = '#f59e0b', AC = '#fbbf24', CHG = '#34d399', DIS = '#a78bfa', IMP = '#ef4444', EXP = '#22c55e';
@@ -185,14 +185,14 @@ class PvFlowCard extends HTMLElement {
     // Kostal -> Haus
     flows += flow('b', 382, 242, 538, 242, AC, kAc);
     // OpenDTU -> Haus
-    flows += flow('b', 715, 178, 662, 206, AC, front);
+    flows += flow('b', 715, 178, 662, 206, AC, bkw);
     // Netz <-> Haus: Bezug kommt von der NETZ-Seite, Einspeisung von der Haus-Seite (ueber der Klemme)
     if (importing || allFlows) flows += flow('e', 688, 344, 640, 286, IMP, importing ? grid : 20);
     // Einspeisung von beiden WRs zum Netz, aufgeteilt nach AC-Anteil
     let kEx = 0, fEx = 0;
     if (exporting || allFlows) {
       const ex = exporting ? -grid : 0;
-      const tot = Math.max(1, kAc + front);
+      const tot = Math.max(1, kAc + bkw);
       kEx = exporting ? ex * kAc / tot : 120;
       fEx = exporting ? ex - kEx : 80;
       flows += flow('f', 382, 262, 648, 358, EXP, Math.max(kEx, 20));
@@ -220,24 +220,24 @@ class PvFlowCard extends HTMLElement {
     }
     if (westOn) svg += box(430, 98, 140, 60, lbl(500, 118, sl('pv2_title', 'PV 2'), 13, sec) + lbl(500, 140, f(dcWest) + ' W', 17, '', 700) + lbl(500, 153, sl('pv2_sub', '6,15 kWp'), 10, sec));
     // Nur belegte Kanäle anzeigen (verfügbare Entität UND Wert != 0); leere Kanäle entfallen
-    // Front-PV-Kanäle: 2 Zeilen, pro Zeile max. 2 Kanäle
-    const chList = [['front_ch1', ch1], ['front_ch2', ch2], ['front_ch3', ch3], ['front_ch4', ch4]];
+    // Balkonkraftwerk-Kanäle: 2 Zeilen, pro Zeile max. 2 Kanäle
+    const chList = [['bkw_ch1', ch1], ['bkw_ch2', ch2], ['bkw_ch3', ch3], ['bkw_ch4', ch4]];
     const chActive = chList.filter((c) => ok(eid(c[0])) && c[1] !== 0);
-    const chTxt = chActive.map((c) => 'CH' + c[0].replace('front_ch', '') + ' ' + f(c[1])).join(' · ');
+    const chTxt = chActive.map((c) => 'CH' + c[0].replace('bkw_ch', '') + ' ' + f(c[1])).join(' · ');
     const chLines = [];
     if (chActive.length) {
       for (let i = 0; i < chActive.length; i += 2) {
-        chLines.push(chActive.slice(i, i + 2).map((c) => 'CH' + c[0].replace('front_ch', '') + ' ' + f(c[1])).join(' · '));
+        chLines.push(chActive.slice(i, i + 2).map((c) => 'CH' + c[0].replace('bkw_ch', '') + ' ' + f(c[1])).join(' · '));
       }
     } else {
       chLines.push(odOnline ? 'Keine Kanäle aktiv' : 'Kanäle offline (WR aus)');
     }
-    let frontBox = lbl(777, 106, sl('front_title', 'Front PV'), 11, sec, 600) + lbl(777, 122, sl('front_sub', 'OpenDTU (Hoymiles)'), 10, sec) + lbl(777, 142, f(front) + ' W AC', 15, '', 700);
+    let bkwBox = lbl(777, 106, sl('bkw_title', 'Balkonkraftwerk'), 11, sec, 600) + lbl(777, 122, sl('bkw_sub', 'OpenDTU (Hoymiles)'), 10, sec) + lbl(777, 142, f(bkw) + ' W AC', 15, '', 700);
     let chY = 157;
-    chLines.forEach((ln) => { frontBox += lbl(777, chY, ln, 8.5, sec); chY += 11; });
-    frontBox += lbl(777, chY + 3, sl('front_wp', '3× 430 Wp'), 9, sec);
-    const frontH = 88 + Math.max(0, chLines.length - 1) * 11;
-    svg += box(690, 90, 175, frontH, frontBox);
+    chLines.forEach((ln) => { bkwBox += lbl(777, chY, ln, 8.5, sec); chY += 11; });
+    bkwBox += lbl(777, chY + 3, sl('bkw_wp', '3× 430 Wp'), 9, sec);
+    const bkwH = 88 + Math.max(0, chLines.length - 1) * 11;
+    svg += box(690, 90, 175, bkwH, bkwBox);
     svg += box(230, 212, 152, 64, lbl(306, 231, sl('wr_title', 'Kostal WR'), 13, sec) + lbl(306, 252, f(kAc) + ' W AC', 16, '', 700) + lbl(306, 268, 'DC ' + f(dcOst + dcWest) + ' W', 10, sec));
     svg += box(540, 206, 160, 80, lbl(620, 226, sl('house_title', '🏠 Haus'), 13, sec) + lbl(620, 250, f(house) + ' W', 17, '', 700) + lbl(620, 268, sl('house_sub', 'Verbrauch (geglättet)'), 10, sec));
 
@@ -278,7 +278,7 @@ class PvFlowCard extends HTMLElement {
     const kwhFmt = (v) => v.toFixed(1).replace('.', ',') + ' kWh';
     if (cfg.footer !== false) {
       svg += lbl(450, 498, sl('footer_autarky', 'Autarkie heute ') + Math.round(autarky) + ' %   ·   ' + sl('footer_pv', 'PV gesamt ') + f(pvDc) + ' W   ·   ' + sl('footer_export', 'Einspeisung heute ') + kwhFmt(expDay), 12, sec);
-      svg += lbl(450, 516, sl('footer_wr', 'Kostal heute ') + kwhFmt(kDay) + '   ·   ' + sl('footer_front', 'OpenDTU heute ') + kwhFmt(fDay) + '   ·   ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), 12, sec);
+      svg += lbl(450, 516, sl('footer_wr', 'Kostal heute ') + kwhFmt(kDay) + '   ·   ' + sl('footer_bkw', 'Balkonkraftwerk heute ') + kwhFmt(fDay) + '   ·   ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), 12, sec);
     }
 
     this.style.display = 'block';
@@ -387,14 +387,14 @@ class PvFlowCardEditor extends HTMLElement {
           this._ent('kostal_day', 'WR Ertrag Tag 1', 'sensor.wechselrichter_energy_pv1_day'),
           this._ent('kostal_day2', 'WR Ertrag Tag 2', 'sensor.wechselrichter_energy_pv2_day'),
         ] },
-        { cat: 'Front PV (OpenDTU)', items: [
-          this._ent('front_ac', 'Front AC', 'sensor.opendtu_ac_power'),
-          this._ent('front_ch1', 'Front CH1', 'sensor.front_ch1_power'),
-          this._ent('front_ch2', 'Front CH2', 'sensor.front_ch2_power'),
-          this._ent('front_ch3', 'Front CH3', 'sensor.front_ch3_power'),
-          this._ent('front_ch4', 'Front CH4', 'sensor.front_ch4_power'),
-          this._ent('front_dc', 'Front DC', 'sensor.opendtu_dc_power'),
-          this._ent('front_day', 'Front Ertrag Tag', 'sensor.opendtu_yield_day'),
+        { cat: 'Balkonkraftwerk (OpenDTU)', items: [
+          this._ent('bkw_ac', 'BKW AC', 'sensor.opendtu_ac_power'),
+          this._ent('bkw_ch1', 'BKW CH1', 'sensor.bkw_ch1_power'),
+          this._ent('bkw_ch2', 'BKW CH2', 'sensor.bkw_ch2_power'),
+          this._ent('bkw_ch3', 'BKW CH3', 'sensor.bkw_ch3_power'),
+          this._ent('bkw_ch4', 'BKW CH4', 'sensor.bkw_ch4_power'),
+          this._ent('bkw_dc', 'BKW DC', 'sensor.opendtu_dc_power'),
+          this._ent('bkw_day', 'BKW Ertrag Tag', 'sensor.opendtu_yield_day'),
         ] },
         { cat: 'Netz', items: [
           this._ent('grid', 'Netz', 'sensor.ksem_ac_meter_watts'),
@@ -423,10 +423,10 @@ class PvFlowCardEditor extends HTMLElement {
           this._lbl('battery_label', 'Batterie Label', 'HVS'),
           this._lbl('battery_capacity', 'Batterie Kapazität', '7,7 kWh'),
         ] },
-        { cat: 'Front PV (OpenDTU)', items: [
-          this._lbl('front_title', 'Front Titel', 'Front PV'),
-          this._lbl('front_sub', 'Front Sub', 'OpenDTU (Hoymiles)'),
-          this._lbl('front_wp', 'Front Wp', '3× 430 Wp'),
+        { cat: 'Balkonkraftwerk (OpenDTU)', items: [
+          this._lbl('bkw_title', 'BKW Titel', 'Balkonkraftwerk'),
+          this._lbl('bkw_sub', 'BKW Sub', 'OpenDTU (Hoymiles)'),
+          this._lbl('bkw_wp', 'BKW Wp', '3× 430 Wp'),
         ] },
         { cat: 'Netz', items: [
           this._lbl('grid_title', 'Netz Titel', 'Netz (KSEM)'),
@@ -440,7 +440,7 @@ class PvFlowCardEditor extends HTMLElement {
           this._lbl('footer_pv', 'Fußzeile PV', 'PV gesamt '),
           this._lbl('footer_export', 'Fußzeile Einspeisung', 'Einspeisung heute '),
           this._lbl('footer_wr', 'Fußzeile WR', 'Kostal heute '),
-          this._lbl('footer_front', 'Fußzeile Front', 'OpenDTU heute '),
+          this._lbl('footer_bkw', 'Fußzeile BKW', 'Balkonkraftwerk heute '),
         ] },
       ],
     };

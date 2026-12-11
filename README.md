@@ -102,11 +102,11 @@ entities:
   wr_dc3: sensor.mein_string_sued       # PV 3 (optional - ohne Entry kein Block)
   wr_dc4: sensor.mein_string_vierter    # PV 4 (optional - ohne Entry kein Block)
   wr_ac: sensor.mein_wr                 # Default: sensor.wechselrichter_ac_power
-  front_ac: sensor.zweite_anlage        # Default: sensor.opendtu_ac_power
-  front_ch1: sensor.ch1                 # Default: sensor.front_ch1_power
-  front_ch2: sensor.ch2                 # Default: sensor.front_ch2_power
-  front_ch4: sensor.ch4                 # Default: sensor.front_ch4_power
-  front_dc: sensor.zweite_anlage_dc     # Default: sensor.opendtu_dc_power
+  bkw_ac: sensor.zweite_anlage        # Default: sensor.opendtu_ac_power
+  bkw_ch1: sensor.ch1                 # Default: sensor.bkw_ch1_power
+  bkw_ch2: sensor.ch2                 # Default: sensor.bkw_ch2_power
+  bkw_ch4: sensor.ch4                 # Default: sensor.bkw_ch4_power
+  bkw_dc: sensor.zweite_anlage_dc     # Default: sensor.opendtu_dc_power
   battery_power: sensor.akku_leistung   # Default: sensor.wechselrichter_battery_power
   battery_soc: sensor.akku_soc          # Default: sensor.wechselrichter_battery_soc
   battery_kwh: number.akku_kapazitaet   # Default: number.batterie_kapazitat_aktuell
@@ -119,7 +119,7 @@ entities:
   autarky_day: sensor.autarkie          # Default: sensor.wechselrichter_autarky_day
   kostal_day: sensor.wr_ertrag          # Default: sensor.wechselrichter_energy_pv1_day
   kostal_day2: sensor.wr_ertrag2        # Default: sensor.wechselrichter_energy_pv2_day
-  front_day: sensor.zweite_ertrag       # Default: sensor.opendtu_yield_day
+  bkw_day: sensor.zweite_ertrag       # Default: sensor.opendtu_yield_day
   export_day: sensor.einspeisung_tag    # Default: sensor.keller_wye_..._einspeisung_tag (Wh)
   sun: sun.meine_sonne                  # Default: sun.sun
 labels:
@@ -131,9 +131,9 @@ labels:
   wr3_sub: "4,60 kWp"                  # Default: leer (Zeile wird ausgeblendet)
   wr4_title: "PV Nord"                 # Default: "PV 4" (nur mit wr_dc4 sichtbar)
   wr4_sub: "3,20 kWp"                  # Default: leer (Zeile wird ausgeblendet)
-  front_title: "Balkonkraftwerk"       # Default: "Front PV"
-  front_sub: "Hoymiles (OpenDTU)"      # Default: "OpenDTU (Hoymiles)"
-  front_wp: "2× 430 Wp"                # Default: "3× 430 Wp"
+  bkw_title: "Balkonkraftwerk"       # Default: "Balkonkraftwerk"
+  bkw_sub: "Hoymiles (OpenDTU)"      # Default: "OpenDTU (Hoymiles)"
+  bkw_wp: "2× 430 Wp"                # Default: "3× 430 Wp"
   wr_title: "Kostal PEKO"              # Default: "Kostal WR"
   house_title: "🏠 Haus"               # Default: "🏠 Haus"
   house_sub: "Verbrauch (15-min)"      # Default: "Verbrauch (geglättet)"
@@ -144,7 +144,7 @@ labels:
   footer_pv: "PV gesamt "              # Default: "PV gesamt "
   footer_export: "Einspeisung heute "  # Default: "Einspeisung heute "
   footer_wr: "WR heute "               # Default: "Kostal heute "
-  footer_front: "Balkon heute "        # Default: "OpenDTU heute "
+  footer_bkw: "Balkon heute "        # Default: "Balkonkraftwerk heute "
 ```
 
 ### Defaults (falls ohne `entities:`)
@@ -155,9 +155,9 @@ labels:
 | `pv_dc1` | *(kein Default — optional)* | PV 1 (DC); Box nur sichtbar wenn gesetzt |
 | `pv_dc2` | *(kein Default — optional)* | PV 2 (DC); Box nur sichtbar wenn gesetzt |
 | `wr_ac` | `sensor.wechselrichter_ac_power` | WR AC-Leistung (<0 = lädt Speicher) |
-| `front_ac` | `sensor.opendtu_ac_power` | Zweite PV-Anlage / Eigenproduktion (AC) |
-| `front_ch1` … `front_ch4` | `sensor.front_ch1_power` … | Kanäle der zweiten Anlage |
-| `front_dc` | `sensor.opendtu_dc_power` | DC-Leistung der zweiten Anlage |
+| `bkw_ac` | `sensor.opendtu_ac_power` | Zweite PV-Anlage / Eigenproduktion (AC) |
+| `bkw_ch1` … `bkw_ch4` | `sensor.bkw_ch1_power` … | Kanäle der zweiten Anlage |
+| `bkw_dc` | `sensor.opendtu_dc_power` | DC-Leistung der zweiten Anlage |
 | `wr_dc3` | *(kein Default - optional)* | 3. PV-String (DC); Block nur sichtbar wenn gesetzt |
 | `wr_dc4` | *(kein Default - optional)* | 4. PV-String (DC); Block unten links vom WR, nur sichtbar wenn gesetzt |
 | `wr3_title` / `wr3_sub` | *(Labels)* | Titel + kWp-Unterschrift des 3. Blocks (z. B. "PV Süd" / "4,6 kWp") |
@@ -170,7 +170,7 @@ labels:
 | `house` | `sensor.hausenergie_geglattet` | Hausverbrauch (geglättet) |
 | `autarky_day` | `sensor.wechselrichter_autarky_day` | Autarkie heute % |
 | `kostal_day` / `kostal_day2` | `sensor.wechselrichter_energy_pv1_day` / `..._pv2_day` | Tageserträge |
-| `front_day` | `sensor.opendtu_yield_day` | Tagesertrag zweite Anlage |
+| `bkw_day` | `sensor.opendtu_yield_day` | Tagesertrag zweite Anlage |
 | `export_day` | `sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag` | Einspeisung heute (Wh) |
 
 Layout/Positionen sind SVG-Koordinaten im `viewBox="0 0 900 528"` — Karten
