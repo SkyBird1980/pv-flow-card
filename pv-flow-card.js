@@ -1,3 +1,7 @@
+// Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
+const PVC_VERSION = '20261211p';
+window.pvFlowCardVersion = PVC_VERSION;
+
 class PvFlowCard extends HTMLElement {
   setConfig(c) { this._c = c || {}; }
   getCardSize() {
