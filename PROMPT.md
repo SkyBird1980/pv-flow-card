@@ -42,6 +42,13 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    für sowas. Jeder Pfeil behält seinen Phasenversatz bei
    (`data-ph`, deterministisch aus der Geometrie), damit Pfeile untereinander
    versetzt laufen und bei Re-Renders nicht synchron zurückspringen.
+   **Wichtig — optionale Szenen-Elemente:** Sonne und Wolken existieren nur
+   zu bestimmten Tageszeiten. Der Animations-Loop darf NICHT nur von ihnen
+   abhängen (Pfeile müssen den Loop starten, auch wenn nachts keine Sonne
+   da ist) und niemals unguarded auf ihre Elemente zugreifen
+   (`spin && spin.isConnected`). Elemente, die pro Render neu erzeugt
+   werden, zusätzlich pro Frame neu abfragen (`querySelectorAll` im Loop),
+   sonst animieren neue Elemente statisch.
 4. **Positionen/Farben** stehen als Zahl-Arrays bzw. Konstanten direkt am
    Verwendungsort (`AMBER`, `AC`, `CHG`, `DIS`, `IMP`, `EXP`). Halo/Cleanup:
    ungenutzte CSS-Klassen und `@keyframes` nach dem Umbau mit entfernen.

@@ -190,8 +190,8 @@ und die Datei anhängen.
 
 **Wichtigste Eigenheit:** Die Card rendert bei jedem `hass`-Update das komplette
 SVG neu (`innerHTML`). CSS-Keyframe-Animationen starten dabei **immer von vorn** —
-Dauer-Animationen (Sonnendrehung, Wolken) laufen deshalb per `requestAnimationFrame`
-mit in der Instanz gehaltenen Zählern (`_rot`, `_cloudT`).
+Dauer-Animationen (Sonnendrehung, Wolken, Dash-Fluss der Pfeile) laufen deshalb per `requestAnimationFrame`
+mit in der Instanz gehaltenen Zählern (`_rot`, `_cloudT`, `_flowT`).
 
 ## Lizenz
 
