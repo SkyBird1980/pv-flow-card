@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261211y';
+const PVC_VERSION = '20261211z';
 window.pvFlowCardVersion = PVC_VERSION;
 
 class PvFlowCard extends HTMLElement {
@@ -176,12 +176,14 @@ class PvFlowCard extends HTMLElement {
     const ostOn = allFlows || !!(cfg.entities && cfg.entities.pv_dc1);
     const westOn = allFlows || !!(cfg.entities && cfg.entities.pv_dc2);
     // PV -> Kostal (Ost links, West Mitte; wenn WR3-Block aktiv, schiebt sich West nach rechts)
-    if (ostOn) flows += flow('a', 160, 158, 268, 212, AMBER, dcOst);
-    if (westOn) flows += flow('a', wr3On ? 500 : 450, 158, 342, 212, AMBER, dcWest);
+    // show_all_arrows: Pfeile auch ohne konfigurierte Entität zeichnen (Dummy-Wert 20)
+    const fw = (v) => (allFlows && !(v >= 15) ? 20 : v);
+    if (ostOn) flows += flow('a', 160, 158, 268, 212, AMBER, fw(dcOst));
+    if (westOn) flows += flow('a', wr3On ? 500 : 450, 158, 342, 212, AMBER, fw(dcWest));
     // WR3-Block (theoretischer 3. Kostal-String) -> Kostal WR: DC-Pfeil wie bei Ost/West
-    if (wr3On) flows += flow('a', 334, 158, 322, 212, AMBER, wrDc3);
+    if (wr3On) flows += flow('a', 334, 158, 322, 212, AMBER, fw(wrDc3));
     // 4. String (unten links vom WR) -> Kostal WR: eigener DC-Pfeil
-    if (wr4On) flows += flow('a', 162, 284, 250, 276, AMBER, wrDc4);
+    if (wr4On) flows += flow('a', 162, 284, 250, 276, AMBER, fw(wrDc4));
     // Kostal -> Haus
     flows += flow('b', 382, 242, 538, 242, AC, kAc);
     // OpenDTU -> Haus
