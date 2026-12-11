@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261212d';
+const PVC_VERSION = '20261212e';
 window.pvFlowCardVersion = PVC_VERSION;
 
 class PvFlowCard extends HTMLElement {
@@ -193,15 +193,20 @@ class PvFlowCard extends HTMLElement {
     flows += flow('b', 715, 178, 662, 206, AC, bkw);
     // Netz <-> Haus: Bezug kommt von der NETZ-Seite, Einspeisung von der Haus-Seite (ueber der Klemme)
     if (importing || allFlows) flows += flow('e', 688, 344, 640, 286, IMP, importing ? grid : 20);
-    // Einspeisung von beiden WRs zum Netz, aufgeteilt nach AC-Anteil
+    // Einspeisung von beiden WRs zum Netz, aufgeteilt nach AC-Anteil.
+    // Pfeil nur, wenn der jeweilige WR selbst Leistung liefert (0 W / NA = kein Pfeil,
+    // auch nicht bei show_all_arrows — der WR speist dann ja gar nichts ein).
+    // "Leistet" = Sensor ok UND Wert >= 15 W (gleiches Gate wie alle anderen Pfeile);
+    // AC kann negativ sein (Einspeisung), daher Betragsvergleich.
     let kEx = 0, fEx = 0;
-    if (exporting || allFlows) {
+    const kOn = ok(eid('wr_ac')) && Math.abs(kAc) >= 15, fOn = ok(eid('bkw_ac')) && Math.abs(bkw) >= 15;
+    if ((exporting || allFlows) && (kOn || fOn)) {
       const ex = exporting ? -grid : 0;
-      const tot = Math.max(1, kAc + bkw);
-      kEx = exporting ? ex * kAc / tot : 120;
+      const tot = Math.max(1, Math.abs(kAc) + Math.abs(bkw));
+      kEx = exporting ? ex * Math.abs(kAc) / tot : 120;
       fEx = exporting ? ex - kEx : 80;
-      flows += flow('f', 382, 262, 648, 358, EXP, Math.max(kEx, 20));
-      flows += flow('f', 795, 184, 756, 344, EXP, Math.max(fEx, 20));
+      if (kOn) flows += flow('f', 382, 262, 648, 358, EXP, exporting ? Math.max(kEx, 20) : 20);
+      if (fOn) flows += flow('f', 795, 184, 756, 344, EXP, exporting ? Math.max(fEx, 20) : 20);
     }
     // OpenDTU-Überschuss -> Kostal WR (lädt BYD-Akku) — führt unter der PV-West-Fläche entlang
     const spX1 = 690, spY1 = 168, spX2 = 382, spY2 = 225;
@@ -264,12 +269,12 @@ class PvFlowCard extends HTMLElement {
     // Alle Pfeile (auch bedingte)obersten Layer — NACH allen Karten gezeichnet
     svg += flows;
     // Label-Positionen an die neuen Pfeil-Endpunkte anpassen
-    if (exporting && kEx > 5) {
+    if (exporting && kEx > 5 && kOn) {
       let ang = Math.atan2(358 - 262, 648 - 382) * 180 / Math.PI;
       if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
       svg += '<text x="' + ((382 + 648) / 2).toFixed(0) + '" y="' + ((262 + 358) / 2 - 10).toFixed(0) + '" text-anchor="middle" font-size="13.5" font-weight="600" transform="rotate(' + ang.toFixed(1) + ' ' + ((382 + 648) / 2).toFixed(0) + ' ' + ((262 + 358) / 2 - 10).toFixed(0) + ')" style="fill:' + EXP + '">Einspeisung</text>';
     }
-    if (exporting && fEx > 5) {
+    if (exporting && fEx > 5 && fOn) {
       const ang = Math.atan2(344 - 184, 756 - 795) * 180 / Math.PI;
       svg += '<text x="' + ((795 + 756) / 2 + 14).toFixed(0) + '" y="' + ((184 + 344) / 2).toFixed(0) + '" text-anchor="middle" font-size="13.5" font-weight="600" transform="rotate(' + ang.toFixed(1) + ' ' + ((795 + 756) / 2 + 14).toFixed(0) + ' ' + ((184 + 344) / 2).toFixed(0) + ')" style="fill:' + EXP + '">Einspeisung</text>';
     }
