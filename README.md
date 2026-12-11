@@ -31,8 +31,9 @@ ohne Abhängigkeiten (kein Chart-Bibliotheken, reines Vanilla-JS + SVG).
 - **Konfigurierbar**: Entitäts-IDs und Beschriftungen ohne Code-Änderung
   per Card-Konfiguration (`entities:` / `labels:`) anpassbar — und seit
   Version 2 auch über den **Konfigurations-Dialog** der Card (UI in HA)
-- **Größe einstellbar**: `aspect` (Seitenverhältnis) und `max_width` (Breite
-  in px) statt starrer Darstellungshöhe
+- **Größe einstellbar**: Standard ist die volle Kartenbreite; `aspect`
+  (Seitenverhältnis), `width` (z. B. `"75%"`) und `max_width` (Breite
+  in px) erlauben Overrides
 - **Nur eine Datei**, keine Build-Schritte, keine externen Libraries
 
 ## Installation
