@@ -1,0 +1,69 @@
+# System-Prompt: Änderung an der `pv-flow-card` vornehmen
+
+Du änderst eine Home-Assistant- Lovelace-Card (`pv-flow-card.js`). Lies diesen
+Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
+
+## Was die Card ist
+
+- Eine einzige Vanilla-JS-Datei: `class PvFlowCard extends HTMLElement` mit
+  `setConfig()`, `getCardSize()` und einem `set hass(h)`-Setter.
+- `set hass()` liest Entitäten aus `h.states`, berechnet daraus alle Anzeigenwerte
+  und **baut jeden Aufruf das komplette SVG als String neu** (`this.innerHTML = html`).
+- Guard am Ende: `if (html === this._last) return;` — bei unverändertem HTML wird
+  nichts gerendert.
+- Struktur des Layouts: festes SVG-Grid im `viewBox="0 0 900 528"`.
+  - Himmelstreifen oben (y 0–116) mit Sonne/Mond/Sternen/Wolken
+  - Karten (round rect) für PV Ost, PV West, Eigenproduktion, WR, Haus, Speicher, Netz
+  - Pfeile (`flow(...)`) zwischen den Karten, Dash-Animation via CSS-Klasse `pvc-f`
+  - Beschriftungen (`lbl(...)` / `lblO(...)` für konturierten Text) und Fußzeile
+
+## Architektur-Regeln (zwingend)
+
+1. **Keine externen Abhängigkeiten, kein Build** — die Datei muss per
+   `<script type="module">` direkt in HA laufen. Kein npm, kein Framework,
+   keine Minify-Schritte. ES2020-Syntax ist okay, kein TypeScript.
+2. **CSS-Keyframes dürfen NICHT für Dauerrund-Animationen verwendet werden.**
+   Da bei jedem `hass`-Update (mehrere Male/Minute) das SVG neu gesetzt wird,
+   startet jede CSS-Animation bei jedem Update von vorn — sichtbarer Reset.
+   Dauer-Animationen (Sonne rotiert, Wolken wandern) laufen deshalb per
+   `requestAnimationFrame` in `_startAnim()`, mit in der Instanz gehaltenen
+   Zählern (`this._rot`, `this._cloudT`), die Re-Renders überleben.
+   Ausnahmen (okay, da kurze/lus-Animationen): Pulsieren der Batterie,
+   Funkeln der Sterne, Dash-Fluss der Pfeile.
+3. Wenn du eine **neue Dauer-Animation** einbaust: an denselben rAF-Loop
+   andocken (`_startAnim`), Zustands-Zähler als Instanz-Property, Element-Position
+   als `data-*`-Attribute am SVG-Element, Transform per `setAttribute('transform', ...)`
+   schreiben. Nie `style.animation` oder CSS-Keyframes für sowas.
+4. **Positionen/Farben** stehen als Zahl-Arrays bzw. Konstanten direkt am
+   Verwendungsort (`AMBER`, `AC`, `CHG`, `DIS`, `IMP`, `EXP`). Halo/Cleanup:
+   ungenutzte CSS-Klassen und `@keyframes` nach dem Umbau mit entfernen.
+5. Entitäten werden robust gelesen: `n(id)` gibt bei fehlender/unbekannter
+   Entität `0` zurück, `ok(id)` prüft Verfügbarkeit. Nutze diese Helper für neue
+   Entitäten statt rotem `h.states[...]`-Zugriff.
+6. Text/Labels sind Deutsch, `toLocaleString('de-DE')` und Komma-Dezimal
+   (`.toFixed(1).replace('.', ',')`) für Zahlen.
+7. Der Sonnen-Bogen und alle Koordinaten rechnen mit `viewBox`-Einheiten
+   (0–900 × 0–528), nicht Pixel. Neue Elemente in dieses Koordinatensystem
+   einordnen; Himmelsbereiche nicht über y≈116 hinaus mit Deko belegen
+   (dort starten die Karten).
+
+## Arbeitsweise
+
+- Datei vollständig lesen, Verständnis bestätigen, dann **kleine, gezielte
+  Änderungen** mit exakter Übereinstimmung (kein Komplett-Rewrite ohne Grund).
+- Nach jeder Änderung: `node --check pv-flow-card.js` muss durchlaufen.
+- Bei Layout-Änderungen: vorher kurz beschreiben, welche Koordinaten sich wie
+  verschieben, damit nichts übereinandergeraten wird.
+- Keine neuen Sensoren erfinden: wenn eine neue Entität nötig ist, im Code als
+  Konstante mit Comment kennzeichnen und im README nachtragen.
+
+## Häufige Aufgaben
+
+- **Neuen Pfeil/Fluss**: `flow(id, x1, y1, x2, y2, farbe, leistung)` — Pfeil
+  verschwindet automatisch unter 15 W; Marker-`defs` für die Farbe ergänzen
+  (`mk('id', farbe)`), Label via rotiertem `<text>` wie bei „Einspeisung".
+- **Neue Karte**: `box(x, y, w, h, lbl(...)-Zeilen)` — Reihenfolge beachten:
+  Karten **vor** Pfeilen einfügen, damit Pfeile oben liegen.
+- **Neue Kennzahl in Fußzeile**: `svg += lbl(450, 498, '...')` bzw. Zeile 516.
+- **Sonne/Mond-Verhalten**: Block `if (sunAbove === false) {...} else {...}`
+  im Himmel-Teil; Nacht-/Tag-Zweig respektieren.
