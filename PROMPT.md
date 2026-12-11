@@ -14,7 +14,7 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
 - Struktur des Layouts: festes SVG-Grid im `viewBox="0 0 900 528"`.
   - Himmelstreifen oben (y 0–116) mit Sonne/Mond/Sternen/Wolken
   - Karten (round rect) für PV Ost, PV West, Eigenproduktion, WR, Haus, Speicher, Netz
-  - Pfeile (`flow(...)`) zwischen den Karten, Dash-Animation via CSS-Klasse `pvc-f`
+  - Pfeile (`flow(...)`) zwischen den Karten, Dash-Fluss per rAF (`data-dur`/`data-ph`)
   - Beschriftungen (`lbl(...)` / `lblO(...)` für konturierten Text) und Fußzeile
 
 ## Architektur-Regeln (zwingend)
@@ -25,15 +25,23 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
 2. **CSS-Keyframes dürfen NICHT für Dauerrund-Animationen verwendet werden.**
    Da bei jedem `hass`-Update (mehrere Male/Minute) das SVG neu gesetzt wird,
    startet jede CSS-Animation bei jedem Update von vorn — sichtbarer Reset.
-   Dauer-Animationen (Sonne rotiert, Wolken wandern) laufen deshalb per
-   `requestAnimationFrame` in `_startAnim()`, mit in der Instanz gehaltenen
-   Zählern (`this._rot`, `this._cloudT`), die Re-Renders überleben.
+   Dauer-Animationen (Sonne rotiert, Wolken wandern, Dash-Fluss der Pfeile)
+   laufen deshalb per `requestAnimationFrame` in `_startAnim()`, mit in der
+   Instanz gehaltenen Zählern (`this._rot`, `this._cloudT`, `this._flowT`),
+   die Re-Renders überleben. Wichtig: Der Dash-Offset der Pfeile wird pro
+   Frame als `stroke-dashoffset` gesetzt — ein negativer `animation-delay` als
+   CSS-Fix ist KEINE Lösung, die Animation startet sonst bei jedem
+   `innerHTML`-Rebuild von vorn.
    Ausnahmen (okay, da kurze/lus-Animationen): Pulsieren der Batterie,
-   Funkeln der Sterne, Dash-Fluss der Pfeile.
+   Funkeln der Sterne.
 3. Wenn du eine **neue Dauer-Animation** einbaust: an denselben rAF-Loop
    andocken (`_startAnim`), Zustands-Zähler als Instanz-Property, Element-Position
-   als `data-*`-Attribute am SVG-Element, Transform per `setAttribute('transform', ...)`
-   schreiben. Nie `style.animation` oder CSS-Keyframes für sowas.
+   bzw. Animations-Parameter (bei Pfeilen: `data-dur`/`data-ph`) als
+   `data-*`-Attribute am SVG-Element, Transform bzw. Attribut per
+   `setAttribute(...)` schreiben. Nie `style.animation` oder CSS-Keyframes
+   für sowas. Jeder Pfeil behält seinen Phasenversatz bei
+   (`data-ph`, deterministisch aus der Geometrie), damit Pfeile untereinander
+   versetzt laufen und bei Re-Renders nicht synchron zurückspringen.
 4. **Positionen/Farben** stehen als Zahl-Arrays bzw. Konstanten direkt am
    Verwendungsort (`AMBER`, `AC`, `CHG`, `DIS`, `IMP`, `EXP`). Halo/Cleanup:
    ungenutzte CSS-Klassen und `@keyframes` nach dem Umbau mit entfernen.
@@ -84,10 +92,18 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
 
 - **Neuen Pfeil/Fluss**: `flow(id, x1, y1, x2, y2, farbe, leistung)` — Pfeil
   verschwindet automatisch unter 15 W; Marker-`defs` für die Farbe ergänzen
-  (`mk('id', farbe)`), Label via rotiertem `<text>` wie bei „Einspeisung".
+  (`mk('id', farbe)`), Label via rotiertem `<text>` wie bei „Einspeisung“.
   Batterie-Pfeile docken oben am Batteriekasten, leicht versetzt (Laden links
   x≈293, Entladen rechts x≈317), damit sich alle Pfeile ohne Überlappung
   einblenden lassen (`show_all_arrows`).
+- **Einspeisung zum Netz**: Pfeil + Label pro WR sind an den jeweiligen WR
+  gebunden (`kOn = ok(eid('wr_ac')) && |kAc| >= 15`, `fOn` analog für
+  `bkw_ac`). Liefert ein WR 0 W oder `unavailable`, wird sein Pfeil und sein
+  „Einspeisung“-Label **nicht** gezeichnet — auch nicht bei `show_all_arrows`
+  (ein Abschalt-WR speist nichts ein). Der Split des Gesamtwerts auf beide
+  WRs rechnet mit Absolutwerten (`Math.abs`), da Kostal-AC negativ sein kann.
+  Diese Logik ist bewusst NICHT per `fw()`-Dummy umschaltbar — gleiche Regel
+  für jeden künftigen Pfeil, der von einer einzelnen Quelle abhängt.
 - **Neue Karte**: `box(x, y, w, h, lbl(...)-Zeilen)` — Reihenfolge beachten:
   Karten **vor** Pfeilen einfügen, damit Pfeile oben liegen.
 - **Neue Kennzahl in Fußzeile**: `svg += lbl(450, 498, '...')` bzw. Zeile 516.
