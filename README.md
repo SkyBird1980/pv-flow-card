@@ -43,7 +43,8 @@ ohne Abhängigkeiten (kein Chart-Bibliotheken, reines Vanilla-JS + SVG).
 ```yaml
 type: custom:pv-flow-card
 # optional:
-# grid_invert: true    # Vorzeichen des Netz-Sensors umdrehen
+# grid_invert: true        # Vorzeichen des Netz-Sensors umdrehen
+# show_all_arrows: true    # Debug: alle Pfeile dauerhaft einblenden
 # footer: false        # Fußzeile (Autarkie/Erzeugte/Zeit) ausblenden
 # aspect: 1.7          # Seitenverhältnis (Breite/Höhe); Standard ~1.7 (900x528)
 # max_width: 700       # maximale Kartenbreite in px
@@ -61,6 +62,7 @@ Zwei Wege, identisches Ergebnis:
 ```yaml
 type: custom:pv-flow-card
 grid_invert: true
+show_all_arrows: true
 footer: false
 aspect: 1.7
 max_width: 700
