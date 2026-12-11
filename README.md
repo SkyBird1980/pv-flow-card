@@ -120,8 +120,8 @@ labels:
 | `front_ac` | `sensor.opendtu_ac_power` | Zweite PV-Anlage / Eigenproduktion (AC) |
 | `front_ch1` … `front_ch4` | `sensor.front_ch1_power` … | Kanäle der zweiten Anlage |
 | `front_dc` | `sensor.opendtu_dc_power` | DC-Leistung der zweiten Anlage |
-| `wr_dc3` | *(kein Default — optional)* | 3. Kostal-String (DC); Blend nur wenn gesetzt |
-| `wr_dc3_ac` | *(kein Default — optional)* | AC-Leistung des 3. Strings |
+| `wr_dc3` | *(kein Default — optional)* | 3. PV-String (DC); Block nur sichtbar wenn gesetzt |
+| `wr3_sub` | *(Label)* | kWp-Unterschrift des 3. Blocks (z. B. „4,6 kWp") |
 | `battery_power` | `sensor.wechselrichter_battery_power` | Speicher (<0 = lädt) |
 | `battery_soc` | `sensor.wechselrichter_battery_soc` | SoC in % |
 | `battery_kwh` | `number.batterie_kapazitat_aktuell` | nutzbare Kapazität kWh |

@@ -48,7 +48,6 @@ class PvFlowCard extends HTMLElement {
     const front = n(eid('front_ac'));
     const ch1 = n(eid('front_ch1'));
     const wrDc3 = n(eid('wr_dc3'));
-    const wrAc3 = n(eid('wr_dc3_ac'));
     const ch2 = n(eid('front_ch2'));
     const ch3 = n(eid('front_ch3'));
     const ch4 = n(eid('front_ch4'));
@@ -160,10 +159,8 @@ class PvFlowCard extends HTMLElement {
     // PV -> Kostal (Ost links, West Mitte; wenn WR3-Block aktiv, schiebt sich West nach rechts)
     flows += flow('a', 160, 158, 268, 212, AMBER, dcOst);
     flows += flow('a', wr3On ? 500 : 450, 158, 342, 212, AMBER, dcWest);
-    if (wr3On) {
-      // WR3-Block -> Kostal WR: AC-Pfeil (gelb) von der Block-Unterseite zur WR-Oberkante
-      flows += flow('b', 334, 158, 316, 212, AC, wrAc3);
-    }
+    // WR3-Block (theoretischer 3. Kostal-String) -> Kostal WR: DC-Pfeil wie bei Ost/West
+    if (wr3On) flows += flow('a', 334, 158, 322, 212, AMBER, wrDc3);
     // Kostal -> Haus
     flows += flow('b', 382, 242, 538, 242, AC, kAc);
     // OpenDTU -> Haus
@@ -188,9 +185,11 @@ class PvFlowCard extends HTMLElement {
     if (discharging) flows += flow('d', 305, 338, 305, 276, DIS, battP);
 
     svg += box(90, 98, 140, 60, lbl(160, 118, sl('pv_ost_title', 'PV Ost'), 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, sl('pv_ost_sub', '6,15 kWp'), 10, sec));
-    // Optionaler WR-Block zwischen PV Ost und PV West
+    // Optionaler WR-Block zwischen PV Ost und PV West: gleicher Stil wie Ost/West
+    // (Titel, DC-Wert groß, kWp-Unterschrift) — kein eigener AC-Wert
     if (wr3On) {
-      svg += box(266, 98, 136, 60, lbl(334, 117, sl('wr3_title', 'WR 3 (Kostal)'), 11, sec, 600) + lbl(334, 137, f(wrAc3) + ' W AC', 15, '', 700) + lbl(334, 152, 'DC ' + f(wrDc3) + ' W', 9, sec));
+      const wr3Sub = sl('wr3_sub', '');
+      svg += box(266, 98, 136, 60, lbl(334, 118, sl('wr3_title', 'PV Süd'), 13, sec) + lbl(334, 140, f(wrDc3) + ' W', 17, '', 700) + (wr3Sub ? lbl(334, 153, wr3Sub, 10, sec) : ''));
     }
     svg += box(430, 98, 140, 60, lbl(500, 118, sl('pv_west_title', 'PV West'), 13, sec) + lbl(500, 140, f(dcWest) + ' W', 17, '', 700) + lbl(500, 153, sl('pv_west_sub', '6,15 kWp'), 10, sec));
     // Nur belegte Kanäle anzeigen (verfügbare Entität UND Wert != 0); leere Kanäle entfallen
@@ -350,8 +349,7 @@ class PvFlowCardEditor extends HTMLElement {
         this._ent('front_ch3', 'Front CH3', 'sensor.front_ch3_power'),
         this._ent('front_ch4', 'Front CH4', 'sensor.front_ch4_power'),
         this._ent('front_dc', 'Front DC', 'sensor.opendtu_dc_power'),
-        this._ent('wr_dc3', 'Kostal DC3', 'sensor.wechselrichter_dc3_power'),
-        this._ent('wr_dc3_ac', 'Kostal WR3 AC', 'sensor.wechselrichter_dc3_ac_power'),
+        this._ent('wr_dc3', 'PV Süd (DC)', 'sensor.wechselrichter_dc3_power'),
         this._ent('battery_power', 'Batterie Leistung', 'sensor.wechselrichter_battery_power'),
         this._ent('battery_soc', 'Batterie SoC', 'sensor.wechselrichter_battery_soc'),
         this._ent('battery_kwh', 'Batterie Kapazität', 'number.batterie_kapazitat_aktuell'),
@@ -376,7 +374,8 @@ class PvFlowCardEditor extends HTMLElement {
         this._lbl('front_sub', 'Front Sub', 'OpenDTU (Hoymiles)'),
         this._lbl('front_wp', 'Front Wp', '3× 430 Wp'),
         this._lbl('wr_title', 'WR Titel', 'Kostal WR'),
-        this._lbl('wr3_title', 'WR3 Titel', 'WR 3 (Kostal)'),
+        this._lbl('wr3_title', 'PV Süd Titel', 'PV Süd'),
+        this._lbl('wr3_sub', 'PV Süd Sub', ''),
         this._lbl('house_title', 'Haus Titel', '🏠 Haus'),
         this._lbl('house_sub', 'Haus Sub', 'Verbrauch (geglättet)'),
         this._lbl('grid_title', 'Netz Titel', 'Netz (KSEM)'),
