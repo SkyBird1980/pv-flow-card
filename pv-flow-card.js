@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261211z';
+const PVC_VERSION = '20261212a';
 window.pvFlowCardVersion = PVC_VERSION;
 
 class PvFlowCard extends HTMLElement {
@@ -183,7 +183,7 @@ class PvFlowCard extends HTMLElement {
     // WR3-Block (theoretischer 3. Kostal-String) -> Kostal WR: DC-Pfeil wie bei Ost/West
     if (wr3On) flows += flow('a', 334, 158, 322, 212, AMBER, fw(wrDc3));
     // 4. String (unten links vom WR) -> Kostal WR: eigener DC-Pfeil
-    if (wr4On) flows += flow('a', 162, 284, 250, 276, AMBER, fw(wrDc4));
+    if (wr4On) flows += flow('a', 162, 300, 250, 276, AMBER, fw(wrDc4));
     // Kostal -> Haus
     flows += flow('b', 382, 242, 538, 242, AC, kAc);
     // OpenDTU -> Haus
@@ -218,7 +218,7 @@ class PvFlowCard extends HTMLElement {
     // Optionaler 4. String: unten links vom WR, gleicher Stil wie wr3 (Titel, DC-Wert, kWp)
     if (wr4On) {
       const wr4Sub = sl('wr4_sub', '');
-      svg += box(94, 284, 136, 60, lbl(162, 304, sl('wr4_title', 'PV 4'), 13, sec) + lbl(162, 326, f(wrDc4) + ' W', 17, '', 700) + (wr4Sub ? lbl(162, 339, wr4Sub, 10, sec) : ''));
+      svg += box(94, 300, 136, 60, lbl(162, 320, sl('wr4_title', 'PV 4'), 13, sec) + lbl(162, 342, f(wrDc4) + ' W', 17, '', 700) + (wr4Sub ? lbl(162, 355, wr4Sub, 10, sec) : ''));
     }
     if (westOn) svg += box(430, 98, 140, 60, lbl(500, 118, sl('pv2_title', 'PV 2'), 13, sec) + lbl(500, 140, f(dcWest) + ' W', 17, '', 700) + lbl(500, 153, sl('pv2_sub', '6,15 kWp'), 10, sec));
     // Nur belegte Kanäle anzeigen (verfügbare Entität UND Wert != 0); leere Kanäle entfallen
