@@ -21,8 +21,6 @@ class PvFlowCard extends HTMLElement {
     // Konfigurierbarkeit: entities/labels aus der Card-Konfiguration, Fallback = Default-Entitaet
     const DEFAULT_ENTITIES = {
       sun: 'sun.sun',
-      pv_dc_ost: 'sensor.wechselrichter_dc1_power',
-      pv_dc_west: 'sensor.wechselrichter_dc2_power',
       wr_ac: 'sensor.wechselrichter_ac_power',
       front_ac: 'sensor.opendtu_ac_power',
       front_ch1: 'sensor.front_ch1_power',
@@ -366,8 +364,8 @@ class PvFlowCardEditor extends HTMLElement {
     return {
       entities: [
         { cat: 'Kostal WR', items: [
-          this._ent('pv_dc_ost', 'PV Ost (DC)', 'sensor.wechselrichter_dc1_power'),
-          this._ent('pv_dc_west', 'PV West (DC)', 'sensor.wechselrichter_dc2_power'),
+          this._ent('pv_dc_ost', 'PV Ost (DC, optional)', '', 'sensor.wechselrichter_dc1_power'),
+          this._ent('pv_dc_west', 'PV West (DC, optional)', '', 'sensor.wechselrichter_dc2_power'),
           this._ent('wr_dc3', 'PV Süd (DC, optional)', '', 'sensor.mein_dritter_string'),
           this._ent('wr_ac', 'WR AC', 'sensor.wechselrichter_ac_power'),
           this._ent('battery_power', 'Batterie Leistung', 'sensor.wechselrichter_battery_power'),
