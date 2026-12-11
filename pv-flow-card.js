@@ -336,56 +336,73 @@ class PvFlowCardEditor extends HTMLElement {
   }
   _ent(key, label, dflt) { return { key, label, dflt }; }
   _lbl(key, label, dflt) { return { key, label, dflt }; }
+  // Entitäten/Labels sind nach Wechselrichter/Anlage gruppiert (Kategorie-Keys
+  // matching die render-Kategorien). Neue Keys hier eintragen (PROMPT-Regel 6).
   _defs() {
     return {
       entities: [
-        this._ent('sun', 'Sonne', 'sun.sun'),
-        this._ent('pv_dc_ost', 'PV Ost (DC)', 'sensor.wechselrichter_dc1_power'),
-        this._ent('pv_dc_west', 'PV West (DC)', 'sensor.wechselrichter_dc2_power'),
-        this._ent('wr_ac', 'WR AC', 'sensor.wechselrichter_ac_power'),
-        this._ent('front_ac', 'Front AC', 'sensor.opendtu_ac_power'),
-        this._ent('front_ch1', 'Front CH1', 'sensor.front_ch1_power'),
-        this._ent('front_ch2', 'Front CH2', 'sensor.front_ch2_power'),
-        this._ent('front_ch3', 'Front CH3', 'sensor.front_ch3_power'),
-        this._ent('front_ch4', 'Front CH4', 'sensor.front_ch4_power'),
-        this._ent('front_dc', 'Front DC', 'sensor.opendtu_dc_power'),
-        this._ent('wr_dc3', 'PV Süd (DC)', 'sensor.wechselrichter_dc3_power'),
-        this._ent('battery_power', 'Batterie Leistung', 'sensor.wechselrichter_battery_power'),
-        this._ent('battery_soc', 'Batterie SoC', 'sensor.wechselrichter_battery_soc'),
-        this._ent('battery_kwh', 'Batterie Kapazität', 'number.batterie_kapazitat_aktuell'),
-        this._ent('grid', 'Netz', 'sensor.ksem_ac_meter_watts'),
-        this._ent('grid_hz', 'Netz Hz', 'sensor.ksem_ac_meter_hz'),
-        this._ent('grid_v_a', 'Netz L1', 'sensor.ksem_ac_meter_phase_voltage_an'),
-        this._ent('grid_v_b', 'Netz L2', 'sensor.ksem_ac_meter_phase_voltage_bn'),
-        this._ent('grid_v_c', 'Netz L3', 'sensor.ksem_ac_meter_phase_voltage_cn'),
-        this._ent('house', 'Haus', 'sensor.hausenergie_geglattet'),
-        this._ent('autarky_day', 'Autarkie heute', 'sensor.wechselrichter_autarky_day'),
-        this._ent('kostal_day', 'WR Ertrag Tag 1', 'sensor.wechselrichter_energy_pv1_day'),
-        this._ent('kostal_day2', 'WR Ertrag Tag 2', 'sensor.wechselrichter_energy_pv2_day'),
-        this._ent('front_day', 'Front Ertrag Tag', 'sensor.opendtu_yield_day'),
-        this._ent('export_day', 'Einspeisung Tag', 'sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag'),
+        { cat: 'Kostal WR', items: [
+          this._ent('pv_dc_ost', 'PV Ost (DC)', 'sensor.wechselrichter_dc1_power'),
+          this._ent('pv_dc_west', 'PV West (DC)', 'sensor.wechselrichter_dc2_power'),
+          this._ent('wr_ac', 'WR AC', 'sensor.wechselrichter_ac_power'),
+          this._ent('battery_power', 'Batterie Leistung', 'sensor.wechselrichter_battery_power'),
+          this._ent('battery_soc', 'Batterie SoC', 'sensor.wechselrichter_battery_soc'),
+          this._ent('battery_kwh', 'Batterie Kapazität', 'number.batterie_kapazitat_aktuell'),
+          this._ent('autarky_day', 'Autarkie heute', 'sensor.wechselrichter_autarky_day'),
+          this._ent('kostal_day', 'WR Ertrag Tag 1', 'sensor.wechselrichter_energy_pv1_day'),
+          this._ent('kostal_day2', 'WR Ertrag Tag 2', 'sensor.wechselrichter_energy_pv2_day'),
+        ] },
+        { cat: 'Front PV (OpenDTU)', items: [
+          this._ent('front_ac', 'Front AC', 'sensor.opendtu_ac_power'),
+          this._ent('front_ch1', 'Front CH1', 'sensor.front_ch1_power'),
+          this._ent('front_ch2', 'Front CH2', 'sensor.front_ch2_power'),
+          this._ent('front_ch3', 'Front CH3', 'sensor.front_ch3_power'),
+          this._ent('front_ch4', 'Front CH4', 'sensor.front_ch4_power'),
+          this._ent('front_dc', 'Front DC', 'sensor.opendtu_dc_power'),
+          this._ent('front_day', 'Front Ertrag Tag', 'sensor.opendtu_yield_day'),
+        ] },
+        { cat: 'Netz', items: [
+          this._ent('grid', 'Netz', 'sensor.ksem_ac_meter_watts'),
+          this._ent('grid_hz', 'Netz Hz', 'sensor.ksem_ac_meter_hz'),
+          this._ent('grid_v_a', 'Netz L1', 'sensor.ksem_ac_meter_phase_voltage_an'),
+          this._ent('grid_v_b', 'Netz L2', 'sensor.ksem_ac_meter_phase_voltage_bn'),
+          this._ent('grid_v_c', 'Netz L3', 'sensor.ksem_ac_meter_phase_voltage_cn'),
+          this._ent('export_day', 'Einspeisung Tag', 'sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag'),
+        ] },
+        { cat: 'Haus & Sonne', items: [
+          this._ent('house', 'Haus', 'sensor.hausenergie_geglattet'),
+          this._ent('sun', 'Sonne', 'sun.sun'),
+        ] },
       ],
       labels: [
-        this._lbl('pv_ost_title', 'PV Ost Titel', 'PV Ost'),
-        this._lbl('pv_ost_sub', 'PV Ost Sub', '6,15 kWp'),
-        this._lbl('pv_west_title', 'PV West Titel', 'PV West'),
-        this._lbl('pv_west_sub', 'PV West Sub', '6,15 kWp'),
-        this._lbl('front_title', 'Front Titel', 'Front PV'),
-        this._lbl('front_sub', 'Front Sub', 'OpenDTU (Hoymiles)'),
-        this._lbl('front_wp', 'Front Wp', '3× 430 Wp'),
-        this._lbl('wr_title', 'WR Titel', 'Kostal WR'),
-        this._lbl('wr3_title', 'PV Süd Titel', 'PV Süd'),
-        this._lbl('wr3_sub', 'PV Süd Sub', ''),
-        this._lbl('house_title', 'Haus Titel', '🏠 Haus'),
-        this._lbl('house_sub', 'Haus Sub', 'Verbrauch (geglättet)'),
-        this._lbl('grid_title', 'Netz Titel', 'Netz (KSEM)'),
-        this._lbl('battery_label', 'Batterie Label', 'HVS'),
-        this._lbl('battery_capacity', 'Batterie Kapazität', '7,7 kWh'),
-        this._lbl('footer_autarky', 'Fußzeile Autarkie', 'Autarkie heute '),
-        this._lbl('footer_pv', 'Fußzeile PV', 'PV gesamt '),
-        this._lbl('footer_export', 'Fußzeile Einspeisung', 'Einspeisung heute '),
-        this._lbl('footer_wr', 'Fußzeile WR', 'Kostal heute '),
-        this._lbl('footer_front', 'Fußzeile Front', 'OpenDTU heute '),
+        { cat: 'Kostal WR', items: [
+          this._lbl('wr_title', 'WR Titel', 'Kostal WR'),
+          this._lbl('pv_ost_title', 'PV Ost Titel', 'PV Ost'),
+          this._lbl('pv_ost_sub', 'PV Ost Sub', '6,15 kWp'),
+          this._lbl('pv_west_title', 'PV West Titel', 'PV West'),
+          this._lbl('pv_west_sub', 'PV West Sub', '6,15 kWp'),
+          this._lbl('battery_label', 'Batterie Label', 'HVS'),
+          this._lbl('battery_capacity', 'Batterie Kapazität', '7,7 kWh'),
+        ] },
+        { cat: 'Front PV (OpenDTU)', items: [
+          this._lbl('front_title', 'Front Titel', 'Front PV'),
+          this._lbl('front_sub', 'Front Sub', 'OpenDTU (Hoymiles)'),
+          this._lbl('front_wp', 'Front Wp', '3× 430 Wp'),
+        ] },
+        { cat: 'Netz', items: [
+          this._lbl('grid_title', 'Netz Titel', 'Netz (KSEM)'),
+        ] },
+        { cat: 'Haus & Sonne', items: [
+          this._lbl('house_title', 'Haus Titel', '🏠 Haus'),
+          this._lbl('house_sub', 'Haus Sub', 'Verbrauch (geglättet)'),
+        ] },
+        { cat: 'Fußzeile', items: [
+          this._lbl('footer_autarky', 'Fußzeile Autarkie', 'Autarkie heute '),
+          this._lbl('footer_pv', 'Fußzeile PV', 'PV gesamt '),
+          this._lbl('footer_export', 'Fußzeile Einspeisung', 'Einspeisung heute '),
+          this._lbl('footer_wr', 'Fußzeile WR', 'Kostal heute '),
+          this._lbl('footer_front', 'Fußzeile Front', 'OpenDTU heute '),
+        ] },
       ],
     };
   }
@@ -424,13 +441,20 @@ class PvFlowCardEditor extends HTMLElement {
       '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="grid_invert"' + (cfg.grid_invert === true ? ' checked' : '') + '> Netz-Vorzeichen umdrehen (grid_invert)</label>' +
       '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="footer"' + (cfg.footer !== false ? ' checked' : '') + '> Fußzeile anzeigen</label>'
     );
-    // Entities
+    // Entities/Labels: nach Wechselrichter-Kategorie gruppiert
     let entHtml = '';
-    for (const d of defs.entities) entHtml += row('entities', d, this._ecVal(cfg, ['entities', d.key], d.dflt));
+    for (const g of defs.entities) {
+      let inner = '';
+      for (const d of g.items) inner += row('entities', d, this._ecVal(cfg, ['entities', d.key], d.dflt));
+      entHtml += section(g.cat, inner);
+    }
     html += section('Entitäten', entHtml);
-    // Labels
     let lblHtml = '';
-    for (const d of defs.labels) lblHtml += row('labels', d, this._ecVal(cfg, ['labels', d.key], d.dflt));
+    for (const g of defs.labels) {
+      let inner = '';
+      for (const d of g.items) inner += row('labels', d, this._ecVal(cfg, ['labels', d.key], d.dflt));
+      lblHtml += section(g.cat, inner);
+    }
     html += section('Beschriftungen', lblHtml);
     html += '</div>';
     this.innerHTML = html;
