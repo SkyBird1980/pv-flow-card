@@ -334,7 +334,7 @@ class PvFlowCardEditor extends HTMLElement {
     for (let i = 0; i < path.length - 1; i++) { if (!o[path[i]]) return; o = o[path[i]]; }
     delete o[path[path.length - 1]];
   }
-  _ent(key, label, dflt) { return { key, label, dflt }; }
+  _ent(key, label, dflt, hint) { return { key, label, dflt, hint: hint || '' }; }
   _lbl(key, label, dflt) { return { key, label, dflt }; }
   // Entitäten/Labels sind nach Wechselrichter/Anlage gruppiert (Kategorie-Keys
   // matching die render-Kategorien). Neue Keys hier eintragen (PROMPT-Regel 6).
@@ -344,6 +344,7 @@ class PvFlowCardEditor extends HTMLElement {
         { cat: 'Kostal WR', items: [
           this._ent('pv_dc_ost', 'PV Ost (DC)', 'sensor.wechselrichter_dc1_power'),
           this._ent('pv_dc_west', 'PV West (DC)', 'sensor.wechselrichter_dc2_power'),
+          this._ent('wr_dc3', 'PV Süd (DC, optional)', '', 'sensor.mein_dritter_string'),
           this._ent('wr_ac', 'WR AC', 'sensor.wechselrichter_ac_power'),
           this._ent('battery_power', 'Batterie Leistung', 'sensor.wechselrichter_battery_power'),
           this._ent('battery_soc', 'Batterie SoC', 'sensor.wechselrichter_battery_soc'),
@@ -381,6 +382,8 @@ class PvFlowCardEditor extends HTMLElement {
           this._lbl('pv_ost_sub', 'PV Ost Sub', '6,15 kWp'),
           this._lbl('pv_west_title', 'PV West Titel', 'PV West'),
           this._lbl('pv_west_sub', 'PV West Sub', '6,15 kWp'),
+          this._lbl('wr3_title', 'PV Süd Titel', 'PV Süd'),
+          this._lbl('wr3_sub', 'PV Süd Sub (kWp)', '', '4,60 kWp'),
           this._lbl('battery_label', 'Batterie Label', 'HVS'),
           this._lbl('battery_capacity', 'Batterie Kapazität', '7,7 kWh'),
         ] },
@@ -428,9 +431,10 @@ class PvFlowCardEditor extends HTMLElement {
     const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const row = (kind, d, val) => {
       const path = [kind, d.key];
+      const ph = d.dflt || d.hint || '';
       return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0">' +
         '<label style="flex:0 0 150px;font-size:13px;color:var(--secondary-text-color)">' + esc(d.label) + '</label>' +
-        '<input type="text" data-kind="' + kind + '" data-key="' + d.key + '" data-dflt="' + esc(d.dflt) + '" value="' + esc(val) + '" placeholder="' + esc(d.dflt) + '" style="flex:1;padding:6px 8px;border:1px solid var(--divider-color);border-radius:6px;background:var(--card-background-color);color:var(--primary-text-color)">' +
+        '<input type="text" data-kind="' + kind + '" data-key="' + d.key + '" data-dflt="' + esc(d.dflt) + '" value="' + esc(val) + '" placeholder="' + esc(ph) + '" style="flex:1;padding:6px 8px;border:1px solid var(--divider-color);border-radius:6px;background:var(--card-background-color);color:var(--primary-text-color)">' +
         '</div>';
     };
     const section = (title, inner) => '<div style="margin:10px 0"><div style="font-weight:600;font-size:14px;margin:6px 0;border-bottom:1px solid var(--divider-color);padding-bottom:4px">' + title + '</div>' + inner + '</div>';
