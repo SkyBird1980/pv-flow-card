@@ -23,6 +23,8 @@ ohne Abhängigkeiten (kein Chart-Bibliotheken, reines Vanilla-JS + SVG).
   - „Überschuss → Speicher"-Pfad für WR, der aus Eigenstrom lädt
 - **Kennzahlen**: SoC, Lade-/Entladeleistung, Spannungen/Frequenz am Netz,
   Tageserträge, Autarkiequote
+- **Konfigurierbar**: Entitäts-IDs und Beschriftungen ohne Code-Änderung
+  per Card-Konfiguration (`entities:` / `labels:`) anpassbar
 - **Nur eine Datei**, keine Build-Schritte, keine externen Libraries
 
 ## Installation
@@ -38,33 +40,86 @@ ohne Abhängigkeiten (kein Chart-Bibliotheken, reines Vanilla-JS + SVG).
 ```yaml
 type: custom:pv-flow-card
 # optional:
-# grid_invert: true   # Vorzeichen des Netz-Sensors umdrehen
+# grid_invert: true    # Vorzeichen des Netz-Sensors umdrehen
+# footer: false        # Fußzeile (Autarkie/Erzeugte/Zeit) ausblenden
 ```
 
 ## Anpassen
 
-Die Card liest **feste Entitäts-IDs** — passe sie in `pv-flow-card.js` an
-(Suchbegriff `sensor.` / `number.`):
+Seit der Konfigurations-Unterstützung müssen **keine Dateien bearbeitet** werden:
+Alle Entitäts-IDs und Beschriftungen lassen sich direkt in der Card-Konfiguration
+setzen. Ohne Angabe gilt die jeweils linke Spalte (Default).
 
-| Entität | Bedeutung |
-|---|---|
-| `sun.sun` | Sonnenstand (Elevation/Azimut) |
-| `sensor.wechselrichter_dc1_power` | PV Ost (DC) |
-| `sensor.wechselrichter_dc2_power` | PV West (DC) |
-| `sensor.wechselrichter_ac_power` | WR AC-Leistung (<0 = lädt Speicher) |
-| `sensor.opendtu_ac_power` | Zweite PV-Anlage / Eigenproduktion (AC) |
-| `sensor.front_ch1_power` … `ch4` | Kanäle der zweiten Anlage |
-| `sensor.opendtu_dc_power` | DC-Leistung der zweiten Anlage |
-| `sensor.wechselrichter_battery_power` | Speicher (<0 = lädt) |
-| `sensor.wechselrichter_battery_soc` | SoC in % |
-| `number.batterie_kapazitat_aktuell` | nutzbare Kapazität kWh |
-| `sensor.ksem_ac_meter_watts` | Netz (<0 = Einspeisung) |
-| `sensor.ksem_ac_meter_hz`, `..._phase_voltage_an/bn/cn` | Netzqualität |
-| `sensor.hausenergie_geglattet` | Hausverbrauch (geglättet) |
-| `sensor.wechselrichter_autarky_day` | Autarkie heute % |
-| `sensor.wechselrichter_energy_pv1_day` / `..._pv2_day` | Tageserträge |
-| `sensor.opendtu_yield_day` | Tagesertrag zweite Anlage |
-| `sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag` | Einspeisung heute (Wh) |
+```yaml
+type: custom:pv-flow-card
+grid_invert: true
+footer: false
+entities:
+  pv_dc_ost: sensor.meine_pv_ost        # Default: sensor.wechselrichter_dc1_power
+  pv_dc_west: sensor.meine_pv_west      # Default: sensor.wechselrichter_dc2_power
+  wr_ac: sensor.mein_wr                 # Default: sensor.wechselrichter_ac_power
+  front_ac: sensor.zweite_anlage        # Default: sensor.opendtu_ac_power
+  front_ch1: sensor.ch1                 # Default: sensor.front_ch1_power
+  front_ch2: sensor.ch2                 # Default: sensor.front_ch2_power
+  front_ch4: sensor.ch4                 # Default: sensor.front_ch4_power
+  front_dc: sensor.zweite_anlage_dc     # Default: sensor.opendtu_dc_power
+  battery_power: sensor.akku_leistung   # Default: sensor.wechselrichter_battery_power
+  battery_soc: sensor.akku_soc          # Default: sensor.wechselrichter_battery_soc
+  battery_kwh: number.akku_kapazitaet   # Default: number.batterie_kapazitat_aktuell
+  grid: sensor.mein_netz                # Default: sensor.ksem_ac_meter_watts
+  grid_hz: sensor.netz_hz               # Default: sensor.ksem_ac_meter_hz
+  grid_v_a: sensor.netz_l1              # Default: sensor.ksem_ac_meter_phase_voltage_an
+  grid_v_b: sensor.netz_l2              # Default: sensor.ksem_ac_meter_phase_voltage_bn
+  grid_v_c: sensor.netz_l3              # Default: sensor.ksem_ac_meter_phase_voltage_cn
+  house: sensor.mein_haus               # Default: sensor.hausenergie_geglattet
+  autarky_day: sensor.autarkie          # Default: sensor.wechselrichter_autarky_day
+  kostal_day: sensor.wr_ertrag          # Default: sensor.wechselrichter_energy_pv1_day
+  kostal_day2: sensor.wr_ertrag2        # Default: sensor.wechselrichter_energy_pv2_day
+  front_day: sensor.zweite_ertrag       # Default: sensor.opendtu_yield_day
+  export_day: sensor.einspeisung_tag    # Default: sensor.keller_wye_..._einspeisung_tag (Wh)
+  sun: sun.meine_sonne                  # Default: sun.sun
+labels:
+  pv_ost_title: "Dach Südost"           # Default: "PV Ost"
+  pv_ost_sub: "5,98 kWp"               # Default: "6,15 kWp"
+  pv_west_title: "Dach Südwest"
+  pv_west_sub: "5,98 kWp"
+  front_title: "Balkonkraftwerk"
+  front_sub: "Hoymiles (OpenDTU)"
+  front_wp: "2× 430 Wp"
+  wr_title: "Kostal PEKO"
+  house_title: "🏠 Haus"
+  house_sub: "Verbrauch (15-min)"
+  grid_title: "Netz (Stromzähler)"
+  battery_label: "BYD H"
+  battery_capacity: "10,0 kWh"
+  footer_autarky: "Autarkie heute "
+  footer_pv: "PV gesamt "
+  footer_export: "Einspeisung heute "
+  footer_wr: "WR heute "
+  footer_front: "Balkon heute "
+```
+
+### Defaults (falls ohne `entities:`)
+
+| Key | Default-Entität | Bedeutung |
+|---|---|---|
+| `sun` | `sun.sun` | Sonnenstand (Elevation/Azimut) |
+| `pv_dc_ost` | `sensor.wechselrichter_dc1_power` | PV Ost (DC) |
+| `pv_dc_west` | `sensor.wechselrichter_dc2_power` | PV West (DC) |
+| `wr_ac` | `sensor.wechselrichter_ac_power` | WR AC-Leistung (<0 = lädt Speicher) |
+| `front_ac` | `sensor.opendtu_ac_power` | Zweite PV-Anlage / Eigenproduktion (AC) |
+| `front_ch1` … `front_ch4` | `sensor.front_ch1_power` … | Kanäle der zweiten Anlage |
+| `front_dc` | `sensor.opendtu_dc_power` | DC-Leistung der zweiten Anlage |
+| `battery_power` | `sensor.wechselrichter_battery_power` | Speicher (<0 = lädt) |
+| `battery_soc` | `sensor.wechselrichter_battery_soc` | SoC in % |
+| `battery_kwh` | `number.batterie_kapazitat_aktuell` | nutzbare Kapazität kWh |
+| `grid` | `sensor.ksem_ac_meter_watts` | Netz (<0 = Einspeisung) |
+| `grid_hz`, `grid_v_a/b/c` | `sensor.ksem_ac_meter_hz`, `..._phase_voltage_an/bn/cn` | Netzqualität |
+| `house` | `sensor.hausenergie_geglattet` | Hausverbrauch (geglättet) |
+| `autarky_day` | `sensor.wechselrichter_autarky_day` | Autarkie heute % |
+| `kostal_day` / `kostal_day2` | `sensor.wechselrichter_energy_pv1_day` / `..._pv2_day` | Tageserträge |
+| `front_day` | `sensor.opendtu_yield_day` | Tagesertrag zweite Anlage |
+| `export_day` | `sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag` | Einspeisung heute (Wh) |
 
 Layout/Positionen sind SVG-Koordinaten im `viewBox="0 0 900 528"` — Karten
 (`box(...)`), Pfeile (`flow(...)`) und Beschriftungen (`lbl(...)`) stehen direkt

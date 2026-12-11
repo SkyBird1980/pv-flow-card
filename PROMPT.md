@@ -40,9 +40,15 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
 5. Entitäten werden robust gelesen: `n(id)` gibt bei fehlender/unbekannter
    Entität `0` zurück, `ok(id)` prüft Verfügbarkeit. Nutze diese Helper für neue
    Entitäten statt rotem `h.states[...]`-Zugriff.
-6. Text/Labels sind Deutsch, `toLocaleString('de-DE')` und Komma-Dezimal
+6. **Konfigurierbarkeit erhalten:** Entitäts-IDs laufen über `eid(key)`
+   (Config `entities:` mit Default) und Texte über `sl(key, default)`
+   (Config `labels:`). Neue Entitäten/Texte immer auf diese Weise einbauen,
+   nicht hart verdrahten — so bleibt die Card ohne Code-Änderung anpassbar.
+   Weitere Config-Optionen: `grid_invert` (Netz-Vorzeichen), `footer: false`
+   (Fußzeile aus). Neue Options-Keys in README dokumentieren.
+7. Text/Labels sind Deutsch, `toLocaleString('de-DE')` und Komma-Dezimal
    (`.toFixed(1).replace('.', ',')`) für Zahlen.
-7. Der Sonnen-Bogen und alle Koordinaten rechnen mit `viewBox`-Einheiten
+8. Der Sonnen-Bogen und alle Koordinaten rechnen mit `viewBox`-Einheiten
    (0–900 × 0–528), nicht Pixel. Neue Elemente in dieses Koordinatensystem
    einordnen; Himmelsbereiche nicht über y≈116 hinaus mit Deko belegen
    (dort starten die Karten).
@@ -54,8 +60,8 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
 - Nach jeder Änderung: `node --check pv-flow-card.js` muss durchlaufen.
 - Bei Layout-Änderungen: vorher kurz beschreiben, welche Koordinaten sich wie
   verschieben, damit nichts übereinandergeraten wird.
-- Keine neuen Sensoren erfinden: wenn eine neue Entität nötig ist, im Code als
-  Konstante mit Comment kennzeichnen und im README nachtragen.
+- Keine neuen Sensoren erfinden: wenn eine neue Entität nötig ist, als
+  `eid`-Key mit Default einbauen (siehe Regel 6) und in README nachtragen.
 
 ## Häufige Aufgaben
 

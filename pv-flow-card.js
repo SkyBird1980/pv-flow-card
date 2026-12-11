@@ -5,34 +5,37 @@ class PvFlowCard extends HTMLElement {
     const cfg = this._c;
     const n = (id) => { const e = h.states[id]; const v = e ? parseFloat(e.state) : NaN; return isNaN(v) ? 0 : v; };
     const ok = (id) => { const e = h.states[id]; return !!e && e.state !== 'unavailable' && e.state !== 'unknown'; };
-    const dcOst = n('sensor.wechselrichter_dc1_power');
-    const dcWest = n('sensor.wechselrichter_dc2_power');
-    const kAc = n('sensor.wechselrichter_ac_power');
-    const front = n('sensor.opendtu_ac_power');
-    const ch1 = n('sensor.front_ch1_power');
-    const ch2 = n('sensor.front_ch2_power');
-    const ch4 = n('sensor.front_ch4_power');
-    const odOnline = ok('sensor.opendtu_ac_power') || ok('sensor.front_ch1_power');
-    const battP = n('sensor.wechselrichter_battery_power');
-    const soc = Math.max(0, Math.min(100, n('sensor.wechselrichter_battery_soc')));
-    const kwh = n('number.batterie_kapazitat_aktuell');
-    let grid = n('sensor.ksem_ac_meter_watts'); // >0 = Bezug, <0 = Einspeisung
+    // Konfigurierbarkeit: entities/labels aus der Card-Konfiguration, Fallback = Default-Entitaet
+    const eid = (k) => (cfg.entities && cfg.entities[k]) || k;
+    const sl = (k, d) => (cfg.labels && cfg.labels[k]) || d;
+    const dcOst = n(eid('pv_dc_ost'));
+    const dcWest = n(eid('pv_dc_west'));
+    const kAc = n(eid('wr_ac'));
+    const front = n(eid('front_ac'));
+    const ch1 = n(eid('front_ch1'));
+    const ch2 = n(eid('front_ch2'));
+    const ch4 = n(eid('front_ch4'));
+    const odOnline = ok(eid('front_ac')) || ok(eid('front_ch1'));
+    const battP = n(eid('battery_power'));
+    const soc = Math.max(0, Math.min(100, n(eid('battery_soc'))));
+    const kwh = n(eid('battery_kwh'));
+    let grid = n(eid('grid')); // >0 = Bezug, <0 = Einspeisung
     if (cfg.grid_invert === true) grid = -grid;
-    const hz = n('sensor.ksem_ac_meter_hz');
-    const vA = n('sensor.ksem_ac_meter_phase_voltage_an');
-    const vB = n('sensor.ksem_ac_meter_phase_voltage_bn');
-    const vC = n('sensor.ksem_ac_meter_phase_voltage_cn');
-    const house = n('sensor.hausenergie_geglattet');
-    const autarky = n('sensor.wechselrichter_autarky_day');
-    const pvDc = dcOst + dcWest + n('sensor.opendtu_dc_power');
+    const hz = n(eid('grid_hz'));
+    const vA = n(eid('grid_v_a'));
+    const vB = n(eid('grid_v_b'));
+    const vC = n(eid('grid_v_c'));
+    const house = n(eid('house'));
+    const autarky = n(eid('autarky_day'));
+    const pvDc = dcOst + dcWest + n(eid('front_dc'));
     const f = (v) => Math.round(v).toLocaleString('de-DE');
     const charging = battP < -20;
     const discharging = battP > 20;
     const exporting = grid < -15;
     const importing = grid > 15;
-    const kDay = n('sensor.wechselrichter_energy_pv1_day') + n('sensor.wechselrichter_energy_pv2_day'); // Kostal-Ertrag heute (kWh)
-    const fDay = n('sensor.opendtu_yield_day'); // OpenDTU-Ertrag heute (kWh)
-    const expDay = n('sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag') / 1000; // KSEM-Einspeisung heute (Wh -> kWh)
+    const kDay = n(eid('kostal_day')) + n(eid('kostal_day2')); // WR-Ertrag heute (kWh)
+    const fDay = n(eid('front_day')); // Zweitanlagen-Ertrag heute (kWh)
+    const expDay = n(eid('export_day')) / 1000; // Einspeisung heute (Wh -> kWh)
     const hoymilesSurplus = Math.max(0, front - house); // Überschuss -> Kostal WR -> BYD-Akku
     const surplusToBatt = hoymilesSurplus > 30 && charging && kAc < 0; // Kostal lädt BYD und bezieht AC (negative AC-Leistung)
     const sec = 'var(--secondary-text-color)';
@@ -51,7 +54,7 @@ class PvFlowCard extends HTMLElement {
 
     let svg = '';
     // Sonne: Position nach aktuellem Sonnenstand (sun.sun), Fallback über Uhrzeit
-    const se = h.states['sun.sun'];
+    const se = h.states[eid('sun')] || h.states['sun.sun'];
     let sunX = 450, sunY = 52, sunAbove = null;
     if (se && typeof se.attributes.elevation === 'number') {
       sunAbove = se.attributes.elevation > 0;
@@ -141,12 +144,12 @@ class PvFlowCard extends HTMLElement {
     if (charging) flows += flow('c', 305, 276, 305, 338, CHG, -battP);
     if (discharging) flows += flow('d', 305, 338, 305, 276, DIS, battP);
 
-    svg += box(90, 98, 140, 60, lbl(160, 118, 'PV Ost', 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, '6,15 kWp', 10, sec));
-    svg += box(380, 98, 140, 60, lbl(450, 118, 'PV West', 13, sec) + lbl(450, 140, f(dcWest) + ' W', 17, '', 700) + lbl(450, 153, '6,15 kWp', 10, sec));
-    const odSub = odOnline ? 'CH1 ' + f(ch1) + ' · CH2 ' + f(ch2) + ' · CH4 ' + f(ch4) : 'Kanále offline (WR aus)';
-    svg += box(690, 90, 175, 88, lbl(777, 106, 'Front PV', 11, sec, 600) + lbl(777, 122, 'OpenDTU (Hoymiles)', 10, sec) + lbl(777, 142, f(front) + ' W AC', 15, '', 700) + lbl(777, 158, odSub, 8.5, sec) + lbl(777, 172, '3× 430 Wp', 9, sec));
-    svg += box(230, 212, 152, 64, lbl(306, 231, 'Kostal WR', 13, sec) + lbl(306, 252, f(kAc) + ' W AC', 16, '', 700) + lbl(306, 268, 'DC ' + f(dcOst + dcWest) + ' W', 10, sec));
-    svg += box(540, 206, 160, 80, lbl(620, 226, '🏠 Haus', 13, sec) + lbl(620, 250, f(house) + ' W', 17, '', 700) + lbl(620, 268, 'Verbrauch (geglättet)', 10, sec));
+    svg += box(90, 98, 140, 60, lbl(160, 118, sl('pv_ost_title', 'PV Ost'), 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, sl('pv_ost_sub', '6,15 kWp'), 10, sec));
+    svg += box(380, 98, 140, 60, lbl(450, 118, sl('pv_west_title', 'PV West'), 13, sec) + lbl(450, 140, f(dcWest) + ' W', 17, '', 700) + lbl(450, 153, sl('pv_west_sub', '6,15 kWp'), 10, sec));
+    const odSub = odOnline ? 'CH1 ' + f(ch1) + ' · CH2 ' + f(ch2) + ' · CH4 ' + f(ch4) : 'Kanäle offline (WR aus)';
+    svg += box(690, 90, 175, 88, lbl(777, 106, sl('front_title', 'Front PV'), 11, sec, 600) + lbl(777, 122, sl('front_sub', 'OpenDTU (Hoymiles)'), 10, sec) + lbl(777, 142, f(front) + ' W AC', 15, '', 700) + lbl(777, 158, odSub, 8.5, sec) + lbl(777, 172, sl('front_wp', '3× 430 Wp'), 9, sec));
+    svg += box(230, 212, 152, 64, lbl(306, 231, sl('wr_title', 'Kostal WR'), 13, sec) + lbl(306, 252, f(kAc) + ' W AC', 16, '', 700) + lbl(306, 268, 'DC ' + f(dcOst + dcWest) + ' W', 10, sec));
+    svg += box(540, 206, 160, 80, lbl(620, 226, sl('house_title', '🏠 Haus'), 13, sec) + lbl(620, 250, f(house) + ' W', 17, '', 700) + lbl(620, 268, sl('house_sub', 'Verbrauch (geglättet)'), 10, sec));
 
     const bh = 94 * soc / 100;
     const by = 348 + (94 - bh);
@@ -159,10 +162,10 @@ class PvFlowCard extends HTMLElement {
     svg += lblO(305, 400, Math.round(soc) + ' %', 19, '', 700);
     svg += lblO(305, 418, (charging ? '+' : discharging ? '−' : '') + f(Math.abs(battP)) + ' W', 12, '', 600);
     svg += lblO(305, 434, charging ? 'Lädt' : discharging ? 'Entlädt' : 'Hält', 10, charging ? CHG : discharging ? DIS : '#ffffff', 600);
-    svg += lblO(305, 468, 'HVS · ' + kwh.toFixed(1).replace('.', ',') + ' kWh / 7,7 kWh', 11, '', 600);
+    svg += lblO(305, 468, sl('battery_label', 'HVS') + ' · ' + kwh.toFixed(1).replace('.', ',') + ' kWh / ' + sl('battery_capacity', '7,7 kWh'), 11, '', 600);
 
     const gdir = importing ? ['Bezug', IMP] : exporting ? ['Einspeisung', EXP] : ['—', sec];
-    svg += box(650, 344, 190, 106, lbl(745, 364, 'Netz (KSEM)', 12, sec) + lbl(745, 386, f(Math.abs(grid)) + ' W', 16, '', 700) + lbl(745, 402, gdir[0], 11, gdir[1], 600) + lbl(745, 428, 'L1 ' + Math.round(vA) + ' · L2 ' + Math.round(vB) + ' · L3 ' + Math.round(vC) + ' V · ' + hz.toFixed(2).replace('.', ',') + ' Hz', 8, sec));
+    svg += box(650, 344, 190, 106, lbl(745, 364, sl('grid_title', 'Netz (KSEM)'), 12, sec) + lbl(745, 386, f(Math.abs(grid)) + ' W', 16, '', 700) + lbl(745, 402, gdir[0], 11, gdir[1], 600) + lbl(745, 428, 'L1 ' + Math.round(vA) + ' · L2 ' + Math.round(vB) + ' · L3 ' + Math.round(vC) + ' V · ' + hz.toFixed(2).replace('.', ',') + ' Hz', 8, sec));
     // Alle Pfeile (auch bedingte)obersten Layer — NACH allen Karten gezeichnet
     svg += flows;
     if (exporting && kEx > 5) {
@@ -182,8 +185,10 @@ class PvFlowCard extends HTMLElement {
     }
 
     const kwhFmt = (v) => v.toFixed(1).replace('.', ',') + ' kWh';
-    svg += lbl(450, 498, 'Autarkie heute ' + Math.round(autarky) + ' %   ·   PV gesamt ' + f(pvDc) + ' W   ·   Einspeisung heute ' + kwhFmt(expDay), 12, sec);
-    svg += lbl(450, 516, 'Kostal heute ' + kwhFmt(kDay) + '   ·   OpenDTU heute ' + kwhFmt(fDay) + '   ·   ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), 12, sec);
+    if (cfg.footer !== false) {
+      svg += lbl(450, 498, sl('footer_autarky', 'Autarkie heute ') + Math.round(autarky) + ' %   ·   ' + sl('footer_pv', 'PV gesamt ') + f(pvDc) + ' W   ·   ' + sl('footer_export', 'Einspeisung heute ') + kwhFmt(expDay), 12, sec);
+      svg += lbl(450, 516, sl('footer_wr', 'Kostal heute ') + kwhFmt(kDay) + '   ·   ' + sl('footer_front', 'OpenDTU heute ') + kwhFmt(fDay) + '   ·   ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), 12, sec);
+    }
 
     this.style.display = 'block';
     this.style.width = '100%';
