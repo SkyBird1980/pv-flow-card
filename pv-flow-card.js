@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261211w';
+const PVC_VERSION = '20261211x';
 window.pvFlowCardVersion = PVC_VERSION;
 
 class PvFlowCard extends HTMLElement {
@@ -166,14 +166,15 @@ class PvFlowCard extends HTMLElement {
     // Pfeile werden gesammelt und NACH den Karten gezeichnet (damit sie nicht verdeckt werden)
     let flows = '';
     const allFlows = !!(cfg.show_all_arrows);
-    // Optionaler WR-Block (3. Kostal-String): nur wenn Entitaet wr_dc3 konfiguriert
-    const wr3On = !!(cfg.entities && cfg.entities.wr_dc3);
+    // Optionale Blöcke (PV 1-4): Box + Pfeil nur, wenn die Entität in der
+    // Config gesetzt ist — show_all_arrows erzwingt alle Boxen/Pfeile (Debug)
+    const wr3On = allFlows || !!(cfg.entities && cfg.entities.wr_dc3);
     // Optionaler 4. String: gleiches Schema wie wr3, Box unten links vom WR
-    const wr4On = !!(cfg.entities && cfg.entities.wr_dc4);
-    // PV Ost/West sind optional wie wr3: Box + Pfeil nur, wenn die Entität
+    const wr4On = allFlows || !!(cfg.entities && cfg.entities.wr_dc4);
+    // PV 1/PV 2 sind optional wie wr3: Box + Pfeil nur, wenn die Entität
     // in der Config gesetzt ist (kein Default-Rendering mit „0 W“)
-    const ostOn = !!(cfg.entities && cfg.entities.pv_dc1);
-    const westOn = !!(cfg.entities && cfg.entities.pv_dc2);
+    const ostOn = allFlows || !!(cfg.entities && cfg.entities.pv_dc1);
+    const westOn = allFlows || !!(cfg.entities && cfg.entities.pv_dc2);
     // PV -> Kostal (Ost links, West Mitte; wenn WR3-Block aktiv, schiebt sich West nach rechts)
     if (ostOn) flows += flow('a', 160, 158, 268, 212, AMBER, dcOst);
     if (westOn) flows += flow('a', wr3On ? 500 : 450, 158, 342, 212, AMBER, dcWest);
@@ -210,7 +211,7 @@ class PvFlowCard extends HTMLElement {
     // (Titel, DC-Wert groß, kWp-Unterschrift) — kein eigener AC-Wert
     if (wr3On) {
       const wr3Sub = sl('wr3_sub', '');
-      svg += box(266, 98, 136, 60, lbl(334, 118, sl('wr3_title', 'PV Süd'), 13, sec) + lbl(334, 140, f(wrDc3) + ' W', 17, '', 700) + (wr3Sub ? lbl(334, 153, wr3Sub, 10, sec) : ''));
+      svg += box(266, 98, 136, 60, lbl(334, 118, sl('wr3_title', 'PV 3'), 13, sec) + lbl(334, 140, f(wrDc3) + ' W', 17, '', 700) + (wr3Sub ? lbl(334, 153, wr3Sub, 10, sec) : ''));
     }
     // Optionaler 4. String: unten links vom WR, gleicher Stil wie wr3 (Titel, DC-Wert, kWp)
     if (wr4On) {
