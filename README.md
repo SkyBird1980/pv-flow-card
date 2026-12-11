@@ -32,13 +32,37 @@ ohne Abhängigkeiten (kein Chart-Bibliotheken, reines Vanilla-JS + SVG).
 
 ## Installation
 
+### Variante A: Mit HACS (empfohlen)
+
+Voraussetzung: [HACS](https://hacs.xyz) ist in Home Assistant installiert.
+
+1. HACS öffnen → oben rechts ⋮ → **„Benutzerdefinierte Repositorys”**
+   (Custom repositories).
+2. Repository-URL eintragen: `https://github.com/SkyBird1980/pv-flow-card`
+   Kategorie: **Dashboard** (lovelace).
+3. Unter „Integrationen” nach **„PV Flow Card”** suchen und installieren.
+   HACS legt die Datei automatisch als Resource an — manuelles
+   Resources-Eintragen entfällt.
+4. Card zum Dashboard hinzufügen (Abschnitt unten).
+
+Updates können anschließend bequem über HACS eingespielt werden.
+
+*Die Card ist bewusst nicht im offiziellen HACS-Default-Store gelistet
+(einzelne Custom-Card, kein Add-on/Integration) — deshalb Installation über
+ein benutzerdefiniertes Repository. Die `hacs.json` im Repo-Root sorgt
+dafür, dass HACS die Card korrekt als Dashboard-Card erkennt.*
+
+### Variante B: Manuell (ohne HACS)
+
 1. `pv-flow-card.js` nach Home Assistant nach
    `www/community/pv-flow-card/pv-flow-card.js` kopieren
-   (Pfad via „Datei- & Ordner-Browser"-Add-on oder Samba/SSH).
-2. Einstellungen → Dashboards → Resources → „JS-Module" hinzufügen:
+   (Pfad via „Datei- & Ordner-Browser”-Add-on oder Samba/SSH).
+2. Einstellungen → Dashboards → Resources → „JS-Module” hinzufügen:
    `/local/community/pv-flow-card/pv-flow-card.js`
    (bei Updates die `?v=`-Version bumpen bzw. Hard-Refresh).
 3. Card zum Dashboard hinzufügen:
+
+### Card zum Dashboard hinzufügen
 
 ```yaml
 type: custom:pv-flow-card
