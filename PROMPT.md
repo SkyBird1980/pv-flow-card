@@ -44,17 +44,31 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    (Config `entities:` mit Default) und Texte über `sl(key, default)`
    (Config `labels:`). Neue Entitäten/Texte immer auf diese Weise einbauen,
    nicht hart verdrahten — so bleibt die Card ohne Code-Änderung anpassbar.
-   Weitere Config-Optionen: `grid_invert` (Netz-Vorzeichen), `footer: false`
+   Weitere Config-Optionen: `grid_invert` (Netz-Vorzeichen), `show_all_arrows`
+   (Debug: alle bedingten Pfeile dauerhaft zeigen), `footer: false`
    (Fußzeile aus), `aspect` (Seitenverhältnis) und `max_width` (Breite px).
    **Jede neue Option muss BOTH places erscheinen:** im Card-Code (Config-
-   Auswertung) UND im Editor (`PvFlowCardEditor._defs()`/`_render()`), sonst
-   fehlt sie im Konfigurations-Dialog. Neue Keys in README dokumentieren.
-7. Text/Labels sind Deutsch, `toLocaleString('de-DE')` und Komma-Dezimal
+   Auswertung) UND im Editor (`PvFlowCardEditor` — Checkboxen via `data-opt`,
+   Felder via `_defs()`/`row()`), sonst fehlt sie im Konfigurations-Dialog.
+   **Editor-Felder dürfen beim Umbau/Umgruppieren nicht verloren gehen** —
+   nach jeder Editor-Änderung prüfen, dass alle vorhandenen Keys noch
+   gerendert werden (Test-Checks: `data-key="..."` im Editor-HTML).
+   Neue Keys in README dokumentieren.
+7. **Optionale Blöcke** (z. B. der 3. PV-String `wr_dc3`): werden nur
+   gerendert, wenn die Entität tatsächlich konfiguriert ist (`cfg.entities.key`
+   gesetzt) — **kein Default in `DEFAULT_ENTITIES`**, im Editor leerer Default
+   mit Platzhalter-Hinweis. Labels dazu laufen über `sl()` (z. B. `wr3_title`,
+   `wr3_sub`).
+8. Text/Labels sind Deutsch, `toLocaleString('de-DE')` und Komma-Dezimal
    (`.toFixed(1).replace('.', ',')`) für Zahlen.
-8. Der Sonnen-Bogen und alle Koordinaten rechnen mit `viewBox`-Einheiten
+9. Der Sonnen-Bogen und alle Koordinaten rechnen mit `viewBox`-Einheiten
    (0–900 × 0–528), nicht Pixel. Neue Elemente in dieses Koordinatensystem
    einordnen; Himmelsbereiche nicht über y≈116 hinaus mit Deko belegen
    (dort starten die Karten).
+10. **Sonne ist zweischichtig:** Strahlen-Kranz (`PVC_RAYS_B64`, rotiert per
+    rAF via `.pvc-spin`) liegt unter dem stillstehenden Körper mit Gesicht
+    (`PVC_SUN_BODY_B64`). Bei Umbauten beide Ebenen und deren Opazität
+    (Tag/Nacht) konsistent halten.
 
 ## Arbeitsweise
 
@@ -71,6 +85,9 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
 - **Neuen Pfeil/Fluss**: `flow(id, x1, y1, x2, y2, farbe, leistung)` — Pfeil
   verschwindet automatisch unter 15 W; Marker-`defs` für die Farbe ergänzen
   (`mk('id', farbe)`), Label via rotiertem `<text>` wie bei „Einspeisung".
+  Batterie-Pfeile docken oben am Batteriekasten, leicht versetzt (Laden links
+  x≈293, Entladen rechts x≈317), damit sich alle Pfeile ohne Überlappung
+  einblenden lassen (`show_all_arrows`).
 - **Neue Karte**: `box(x, y, w, h, lbl(...)-Zeilen)` — Reihenfolge beachten:
   Karten **vor** Pfeilen einfügen, damit Pfeile oben liegen.
 - **Neue Kennzahl in Fußzeile**: `svg += lbl(450, 498, '...')` bzw. Zeile 516.
