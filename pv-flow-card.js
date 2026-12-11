@@ -1,7 +1,15 @@
 class PvFlowCard extends HTMLElement {
   setConfig(c) { this._c = c || {}; }
-  getCardSize() { return 7; }
+  getCardSize() {
+    // Groesse in HA-"Zeilen" (1 Zeile ~ 50px): aus Aspect-Hoehe ableiten
+    const asp = parseFloat((this._c || {}).aspect);
+    const h = isNaN(asp) ? 528 : 900 / asp;
+    return Math.max(1, Math.round(h / 50));
+  }
+  static getConfigElement() { return document.createElement('pv-flow-card-editor'); }
+  static getStubConfig() { return { type: 'custom:pv-flow-card' }; }
   set hass(h) {
+    this._h = h;
     const cfg = this._c;
     const n = (id) => { const e = h.states[id]; const v = e ? parseFloat(e.state) : NaN; return isNaN(v) ? 0 : v; };
     const ok = (id) => { const e = h.states[id]; return !!e && e.state !== 'unavailable' && e.state !== 'unknown'; };
@@ -193,7 +201,13 @@ class PvFlowCard extends HTMLElement {
     this.style.display = 'block';
     this.style.width = '100%';
     this.style.boxSizing = 'border-box';
-    const html = '<ha-card style="display:block;width:100%;max-width:none">' +
+    // Breite/Hoehe: max_width begrenzt, aspect (z.B. "1.7") setzt das Seitenverhaeltnis
+    const maxW = parseFloat((this._c || {}).max_width);
+    const asp = parseFloat((this._c || {}).aspect);
+    let cardStyle = 'display:block;width:100%;max-width:none;box-sizing:border-box';
+    if (!isNaN(maxW) && maxW > 0) cardStyle += ';max-width:' + maxW + 'px';
+    if (!isNaN(asp) && asp > 0) cardStyle += ';aspect-ratio:' + asp;
+    const html = '<ha-card style="' + cardStyle + '">' +
       '<style>.pvc-out{paint-order:stroke;stroke:#000000;stroke-width:3px;stroke-linejoin:round}.pvc-f{stroke-dasharray:9 13;animation-name:pvc-dash;animation-timing-function:linear;animation-iteration-count:infinite}.pvc-pulse{animation:pvc-pls 1.6s ease-in-out infinite}.pvc-star{animation:pvc-tw 3s ease-in-out infinite}@keyframes pvc-tw{0%,100%{opacity:0.15}50%{opacity:0.95}}@keyframes pvc-dash{to{stroke-dashoffset:-22}}@keyframes pvc-pls{0%,100%{opacity:0.9}50%{opacity:0.4}}</style>' +
       '<svg viewBox="0 0 900 528" style="width:100%;height:auto;display:block">' + svg + '</svg></ha-card>';
     if (html === this._last) return;
@@ -237,6 +251,146 @@ class PvFlowCard extends HTMLElement {
     this._raf = requestAnimationFrame(step);
   }
 }
+
+class PvFlowCardEditor extends HTMLElement {
+  _ecVal(cfg, path, dflt) {
+    let o = cfg;
+    for (const p of path) { if (!o || typeof o !== 'object') return dflt; o = o[p]; }
+    return (o === undefined || o === null || o === '') ? dflt : o;
+  }
+  _ecSet(cfg, path, val) {
+    let o = cfg;
+    for (let i = 0; i < path.length - 1; i++) {
+      if (!o[path[i]] || typeof o[path[i]] !== 'object') o[path[i]] = {};
+      o = o[path[i]];
+    }
+    o[path[path.length - 1]] = val;
+  }
+  _ecDel(cfg, path) {
+    let o = cfg;
+    for (let i = 0; i < path.length - 1; i++) { if (!o[path[i]]) return; o = o[path[i]]; }
+    delete o[path[path.length - 1]];
+  }
+  _ent(key, label, dflt) { return { key, label, dflt }; }
+  _lbl(key, label, dflt) { return { key, label, dflt }; }
+  _defs() {
+    return {
+      entities: [
+        this._ent('sun', 'Sonne', 'sun.sun'),
+        this._ent('pv_dc_ost', 'PV Ost (DC)', 'sensor.wechselrichter_dc1_power'),
+        this._ent('pv_dc_west', 'PV West (DC)', 'sensor.wechselrichter_dc2_power'),
+        this._ent('wr_ac', 'WR AC', 'sensor.wechselrichter_ac_power'),
+        this._ent('front_ac', 'Front AC', 'sensor.opendtu_ac_power'),
+        this._ent('front_ch1', 'Front CH1', 'sensor.front_ch1_power'),
+        this._ent('front_ch2', 'Front CH2', 'sensor.front_ch2_power'),
+        this._ent('front_ch4', 'Front CH4', 'sensor.front_ch4_power'),
+        this._ent('front_dc', 'Front DC', 'sensor.opendtu_dc_power'),
+        this._ent('battery_power', 'Batterie Leistung', 'sensor.wechselrichter_battery_power'),
+        this._ent('battery_soc', 'Batterie SoC', 'sensor.wechselrichter_battery_soc'),
+        this._ent('battery_kwh', 'Batterie Kapazität', 'number.batterie_kapazitat_aktuell'),
+        this._ent('grid', 'Netz', 'sensor.ksem_ac_meter_watts'),
+        this._ent('grid_hz', 'Netz Hz', 'sensor.ksem_ac_meter_hz'),
+        this._ent('grid_v_a', 'Netz L1', 'sensor.ksem_ac_meter_phase_voltage_an'),
+        this._ent('grid_v_b', 'Netz L2', 'sensor.ksem_ac_meter_phase_voltage_bn'),
+        this._ent('grid_v_c', 'Netz L3', 'sensor.ksem_ac_meter_phase_voltage_cn'),
+        this._ent('house', 'Haus', 'sensor.hausenergie_geglattet'),
+        this._ent('autarky_day', 'Autarkie heute', 'sensor.wechselrichter_autarky_day'),
+        this._ent('kostal_day', 'WR Ertrag Tag 1', 'sensor.wechselrichter_energy_pv1_day'),
+        this._ent('kostal_day2', 'WR Ertrag Tag 2', 'sensor.wechselrichter_energy_pv2_day'),
+        this._ent('front_day', 'Front Ertrag Tag', 'sensor.opendtu_yield_day'),
+        this._ent('export_day', 'Einspeisung Tag', 'sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag'),
+      ],
+      labels: [
+        this._lbl('pv_ost_title', 'PV Ost Titel', 'PV Ost'),
+        this._lbl('pv_ost_sub', 'PV Ost Sub', '6,15 kWp'),
+        this._lbl('pv_west_title', 'PV West Titel', 'PV West'),
+        this._lbl('pv_west_sub', 'PV West Sub', '6,15 kWp'),
+        this._lbl('front_title', 'Front Titel', 'Front PV'),
+        this._lbl('front_sub', 'Front Sub', 'OpenDTU (Hoymiles)'),
+        this._lbl('front_wp', 'Front Wp', '3× 430 Wp'),
+        this._lbl('wr_title', 'WR Titel', 'Kostal WR'),
+        this._lbl('house_title', 'Haus Titel', '🏠 Haus'),
+        this._lbl('house_sub', 'Haus Sub', 'Verbrauch (geglättet)'),
+        this._lbl('grid_title', 'Netz Titel', 'Netz (KSEM)'),
+        this._lbl('battery_label', 'Batterie Label', 'HVS'),
+        this._lbl('battery_capacity', 'Batterie Kapazität', '7,7 kWh'),
+        this._lbl('footer_autarky', 'Fußzeile Autarkie', 'Autarkie heute '),
+        this._lbl('footer_pv', 'Fußzeile PV', 'PV gesamt '),
+        this._lbl('footer_export', 'Fußzeile Einspeisung', 'Einspeisung heute '),
+        this._lbl('footer_wr', 'Fußzeile WR', 'Kostal heute '),
+        this._lbl('footer_front', 'Fußzeile Front', 'OpenDTU heute '),
+      ],
+    };
+  }
+
+  setConfig(config) {
+    this._config = config || {};
+    this._render();
+  }
+
+  _fire() {
+    if (!this._config) return;
+    const evt = new CustomEvent('config-changed', {
+      detail: { config: this._config },
+      bubbles: true,
+      composed: true,
+    });
+    this.dispatchEvent(evt);
+  }
+
+  _render() {
+    const cfg = this._config || {};
+    const defs = this._defs();
+    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const row = (kind, d, val) => {
+      const path = [kind, d.key];
+      return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0">' +
+        '<label style="flex:0 0 150px;font-size:13px;color:var(--secondary-text-color)">' + esc(d.label) + '</label>' +
+        '<input type="text" data-kind="' + kind + '" data-key="' + d.key + '" data-dflt="' + esc(d.dflt) + '" value="' + esc(val) + '" placeholder="' + esc(d.dflt) + '" style="flex:1;padding:6px 8px;border:1px solid var(--divider-color);border-radius:6px;background:var(--card-background-color);color:var(--primary-text-color)">' +
+        '</div>';
+    };
+    const section = (title, inner) => '<div style="margin:10px 0"><div style="font-weight:600;font-size:14px;margin:6px 0;border-bottom:1px solid var(--divider-color);padding-bottom:4px">' + title + '</div>' + inner + '</div>';
+
+    let html = '<div style="padding:12px">';
+    // Optionen
+    html += section('Optionen',
+      '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="grid_invert"' + (cfg.grid_invert === true ? ' checked' : '') + '> Netz-Vorzeichen umdrehen (grid_invert)</label>' +
+      '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="footer"' + (cfg.footer !== false ? ' checked' : '') + '> Fußzeile anzeigen</label>'
+    );
+    // Entities
+    let entHtml = '';
+    for (const d of defs.entities) entHtml += row('entities', d, this._ecVal(cfg, ['entities', d.key], d.dflt));
+    html += section('Entitäten', entHtml);
+    // Labels
+    let lblHtml = '';
+    for (const d of defs.labels) lblHtml += row('labels', d, this._ecVal(cfg, ['labels', d.key], d.dflt));
+    html += section('Beschriftungen', lblHtml);
+    html += '</div>';
+    this.innerHTML = html;
+
+    // Event-Delegation: aendert -> Config updaten (Entitäten/Labels nur wenn != Default)
+    this.oninput = (e) => {
+      const t = e.target;
+      if (t.tagName !== 'INPUT') return;
+      if (t.type === 'checkbox') {
+        const opt = t.getAttribute('data-opt');
+        if (opt === 'grid_invert') { if (t.checked) this._ecSet(this._config, ['grid_invert'], true); else this._ecDel(this._config, ['grid_invert']); }
+        if (opt === 'footer') { if (t.checked) this._ecDel(this._config, ['footer']); else this._ecSet(this._config, ['footer'], false); }
+        this._fire();
+        return;
+      }
+      const kind = t.getAttribute('data-kind');
+      const key = t.getAttribute('data-key');
+      const dflt = t.getAttribute('data-dflt');
+      const v = t.value;
+      if (!kind || !key) return;
+      if (v === dflt || v === '') this._ecDel(this._config, [kind, key]);
+      else this._ecSet(this._config, [kind, key], v);
+      this._fire();
+    };
+  }
+}
 if (!customElements.get('pv-flow-card')) customElements.define('pv-flow-card', PvFlowCard);
+if (!customElements.get('pv-flow-card-editor')) customElements.define('pv-flow-card-editor', PvFlowCardEditor);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: 'pv-flow-card', name: 'PV Flow Card', description: 'Animierter PV-Energiefluss mit Speicher' });

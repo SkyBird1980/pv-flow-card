@@ -45,7 +45,10 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    (Config `labels:`). Neue Entitäten/Texte immer auf diese Weise einbauen,
    nicht hart verdrahten — so bleibt die Card ohne Code-Änderung anpassbar.
    Weitere Config-Optionen: `grid_invert` (Netz-Vorzeichen), `footer: false`
-   (Fußzeile aus). Neue Options-Keys in README dokumentieren.
+   (Fußzeile aus), `aspect` (Seitenverhältnis) und `max_width` (Breite px).
+   **Jede neue Option muss BOTH places erscheinen:** im Card-Code (Config-
+   Auswertung) UND im Editor (`PvFlowCardEditor._defs()`/`_render()`), sonst
+   fehlt sie im Konfigurations-Dialog. Neue Keys in README dokumentieren.
 7. Text/Labels sind Deutsch, `toLocaleString('de-DE')` und Komma-Dezimal
    (`.toFixed(1).replace('.', ',')`) für Zahlen.
 8. Der Sonnen-Bogen und alle Koordinaten rechnen mit `viewBox`-Einheiten

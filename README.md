@@ -24,7 +24,10 @@ ohne Abhängigkeiten (kein Chart-Bibliotheken, reines Vanilla-JS + SVG).
 - **Kennzahlen**: SoC, Lade-/Entladeleistung, Spannungen/Frequenz am Netz,
   Tageserträge, Autarkiequote
 - **Konfigurierbar**: Entitäts-IDs und Beschriftungen ohne Code-Änderung
-  per Card-Konfiguration (`entities:` / `labels:`) anpassbar
+  per Card-Konfiguration (`entities:` / `labels:`) anpassbar — und seit
+  Version 2 auch über den **Konfigurations-Dialog** der Card (UI in HA)
+- **Größe einstellbar**: `aspect` (Seitenverhältnis) und `max_width` (Breite
+  in px) statt starrer Darstellungshöhe
 - **Nur eine Datei**, keine Build-Schritte, keine externen Libraries
 
 ## Installation
@@ -42,18 +45,25 @@ type: custom:pv-flow-card
 # optional:
 # grid_invert: true    # Vorzeichen des Netz-Sensors umdrehen
 # footer: false        # Fußzeile (Autarkie/Erzeugte/Zeit) ausblenden
+# aspect: 1.7          # Seitenverhältnis (Breite/Höhe); Standard ~1.7 (900x528)
+# max_width: 700       # maximale Kartenbreite in px
 ```
 
 ## Anpassen
 
-Seit der Konfigurations-Unterstützung müssen **keine Dateien bearbeitet** werden:
-Alle Entitäts-IDs und Beschriftungen lassen sich direkt in der Card-Konfiguration
-setzen. Ohne Angabe gilt die jeweils linke Spalte (Default).
+Zwei Wege, identisches Ergebnis:
+
+1. **Konfigurations-Dialog** (empfohlen): Card bearbeiten → im Dialog
+   Reiter „Optionen“, „Entitäten“ und „Beschriftungen“ pflegen. Leere
+   Felder/Defaults werden automatisch verworfen.
+2. **YAML direkt** (unten). Ohne Angabe gilt die jeweils linke Spalte (Default).
 
 ```yaml
 type: custom:pv-flow-card
 grid_invert: true
 footer: false
+aspect: 1.7
+max_width: 700
 entities:
   pv_dc_ost: sensor.meine_pv_ost        # Default: sensor.wechselrichter_dc1_power
   pv_dc_west: sensor.meine_pv_west      # Default: sensor.wechselrichter_dc2_power
