@@ -9,6 +9,7 @@ class PvFlowCard extends HTMLElement {
   static getConfigElement() { return document.createElement('pv-flow-card-editor'); }
   static getStubConfig() { return { type: 'custom:pv-flow-card' }; }
   set hass(h) {
+    if (!h || !h.states) { this._h = h; return; } // Guard: HA kann hass=null liefern
     this._h = h;
     const cfg = this._c;
     const n = (id) => { const e = h.states[id]; const v = e ? parseFloat(e.state) : NaN; return isNaN(v) ? 0 : v; };
@@ -41,7 +42,10 @@ class PvFlowCard extends HTMLElement {
       export_day: 'sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag',
     };
     const eid = (k) => (cfg.entities && cfg.entities[k]) || DEFAULT_ENTITIES[k] || k;
-    const sl = (k, d) => (cfg.labels && cfg.labels[k]) || d;
+    // Labels werden als SVG-Text eingesetzt; Sonderzeichen escapen, damit
+    // Konfigurationstexte mit <, > oder & das Rendering nicht brechen.
+    const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const sl = (k, d) => esc((cfg.labels && cfg.labels[k]) || d);
     const dcOst = n(eid('pv_dc_ost'));
     const dcWest = n(eid('pv_dc_west'));
     const kAc = n(eid('wr_ac'));
@@ -319,6 +323,11 @@ class PvFlowCard extends HTMLElement {
       this._raf = requestAnimationFrame(step);
     };
     this._raf = requestAnimationFrame(step);
+  }
+
+  disconnectedCallback() {
+    // rAF-Loop stoppen, wenn die Card aus dem DOM entfernt wird
+    if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
   }
 }
 
