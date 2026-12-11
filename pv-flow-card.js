@@ -14,7 +14,33 @@ class PvFlowCard extends HTMLElement {
     const n = (id) => { const e = h.states[id]; const v = e ? parseFloat(e.state) : NaN; return isNaN(v) ? 0 : v; };
     const ok = (id) => { const e = h.states[id]; return !!e && e.state !== 'unavailable' && e.state !== 'unknown'; };
     // Konfigurierbarkeit: entities/labels aus der Card-Konfiguration, Fallback = Default-Entitaet
-    const eid = (k) => (cfg.entities && cfg.entities[k]) || k;
+    const DEFAULT_ENTITIES = {
+      sun: 'sun.sun',
+      pv_dc_ost: 'sensor.wechselrichter_dc1_power',
+      pv_dc_west: 'sensor.wechselrichter_dc2_power',
+      wr_ac: 'sensor.wechselrichter_ac_power',
+      front_ac: 'sensor.opendtu_ac_power',
+      front_ch1: 'sensor.front_ch1_power',
+      front_ch2: 'sensor.front_ch2_power',
+      front_ch3: 'sensor.front_ch3_power',
+      front_ch4: 'sensor.front_ch4_power',
+      front_dc: 'sensor.opendtu_dc_power',
+      battery_power: 'sensor.wechselrichter_battery_power',
+      battery_soc: 'sensor.wechselrichter_battery_soc',
+      battery_kwh: 'number.batterie_kapazitat_aktuell',
+      grid: 'sensor.ksem_ac_meter_watts',
+      grid_hz: 'sensor.ksem_ac_meter_hz',
+      grid_v_a: 'sensor.ksem_ac_meter_phase_voltage_an',
+      grid_v_b: 'sensor.ksem_ac_meter_phase_voltage_bn',
+      grid_v_c: 'sensor.ksem_ac_meter_phase_voltage_cn',
+      house: 'sensor.hausenergie_geglattet',
+      autarky_day: 'sensor.wechselrichter_autarky_day',
+      kostal_day: 'sensor.wechselrichter_energy_pv1_day',
+      kostal_day2: 'sensor.wechselrichter_energy_pv2_day',
+      front_day: 'sensor.opendtu_yield_day',
+      export_day: 'sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag',
+    };
+    const eid = (k) => (cfg.entities && cfg.entities[k]) || DEFAULT_ENTITIES[k] || k;
     const sl = (k, d) => (cfg.labels && cfg.labels[k]) || d;
     const dcOst = n(eid('pv_dc_ost'));
     const dcWest = n(eid('pv_dc_west'));
@@ -22,6 +48,7 @@ class PvFlowCard extends HTMLElement {
     const front = n(eid('front_ac'));
     const ch1 = n(eid('front_ch1'));
     const ch2 = n(eid('front_ch2'));
+    const ch3 = n(eid('front_ch3'));
     const ch4 = n(eid('front_ch4'));
     const odOnline = ok(eid('front_ac')) || ok(eid('front_ch1'));
     const battP = n(eid('battery_power'));
@@ -154,7 +181,12 @@ class PvFlowCard extends HTMLElement {
 
     svg += box(90, 98, 140, 60, lbl(160, 118, sl('pv_ost_title', 'PV Ost'), 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, sl('pv_ost_sub', '6,15 kWp'), 10, sec));
     svg += box(380, 98, 140, 60, lbl(450, 118, sl('pv_west_title', 'PV West'), 13, sec) + lbl(450, 140, f(dcWest) + ' W', 17, '', 700) + lbl(450, 153, sl('pv_west_sub', '6,15 kWp'), 10, sec));
-    const odSub = odOnline ? 'CH1 ' + f(ch1) + ' · CH2 ' + f(ch2) + ' · CH4 ' + f(ch4) : 'Kanäle offline (WR aus)';
+    // Nur belegte Kanäle anzeigen (verfügbare Entität UND Wert != 0); leere Kanäle entfallen
+    const chList = [['front_ch1', ch1], ['front_ch2', ch2], ['front_ch3', ch3], ['front_ch4', ch4]];
+    const chActive = chList.filter((c) => ok(eid(c[0])) && c[1] !== 0);
+    const odSub = odOnline
+      ? (chActive.length ? chActive.map((c) => 'CH' + c[0].replace('front_ch', '') + ' ' + f(c[1])).join(' · ') : 'Keine Kanäle aktiv')
+      : 'Kanäle offline (WR aus)';
     svg += box(690, 90, 175, 88, lbl(777, 106, sl('front_title', 'Front PV'), 11, sec, 600) + lbl(777, 122, sl('front_sub', 'OpenDTU (Hoymiles)'), 10, sec) + lbl(777, 142, f(front) + ' W AC', 15, '', 700) + lbl(777, 158, odSub, 8.5, sec) + lbl(777, 172, sl('front_wp', '3× 430 Wp'), 9, sec));
     svg += box(230, 212, 152, 64, lbl(306, 231, sl('wr_title', 'Kostal WR'), 13, sec) + lbl(306, 252, f(kAc) + ' W AC', 16, '', 700) + lbl(306, 268, 'DC ' + f(dcOst + dcWest) + ' W', 10, sec));
     svg += box(540, 206, 160, 80, lbl(620, 226, sl('house_title', '🏠 Haus'), 13, sec) + lbl(620, 250, f(house) + ' W', 17, '', 700) + lbl(620, 268, sl('house_sub', 'Verbrauch (geglättet)'), 10, sec));
@@ -291,6 +323,7 @@ class PvFlowCardEditor extends HTMLElement {
         this._ent('front_ac', 'Front AC', 'sensor.opendtu_ac_power'),
         this._ent('front_ch1', 'Front CH1', 'sensor.front_ch1_power'),
         this._ent('front_ch2', 'Front CH2', 'sensor.front_ch2_power'),
+        this._ent('front_ch3', 'Front CH3', 'sensor.front_ch3_power'),
         this._ent('front_ch4', 'Front CH4', 'sensor.front_ch4_power'),
         this._ent('front_dc', 'Front DC', 'sensor.opendtu_dc_power'),
         this._ent('battery_power', 'Batterie Leistung', 'sensor.wechselrichter_battery_power'),
