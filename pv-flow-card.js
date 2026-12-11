@@ -201,10 +201,18 @@ class PvFlowCard extends HTMLElement {
     this.style.display = 'block';
     this.style.width = '100%';
     this.style.boxSizing = 'border-box';
-    // Breite/Hoehe: max_width begrenzt, aspect (z.B. "1.7") setzt das Seitenverhaeltnis
-    const maxW = parseFloat((this._c || {}).max_width);
-    const asp = parseFloat((this._c || {}).aspect);
-    let cardStyle = 'display:block;width:100%;max-width:none;box-sizing:border-box';
+    // Breite/Hoehe: Default = 75% der Spaltenbreite, seitenfuellend ( Hoehe aus viewBox).
+    // Overrides: max_width (px), width (z.B. "100%"), aspect (Seitenverhaeltnis).
+    const c = this._c || {};
+    const maxW = parseFloat(c.max_width);
+    const asp = parseFloat(c.aspect);
+    const width = c.width;
+    let cardStyle = 'display:block;box-sizing:border-box;margin-left:auto;margin-right:auto';
+    if (width) {
+      cardStyle += ';width:' + width;
+    } else {
+      cardStyle += ';width:75%';
+    }
     if (!isNaN(maxW) && maxW > 0) cardStyle += ';max-width:' + maxW + 'px';
     if (!isNaN(asp) && asp > 0) cardStyle += ';aspect-ratio:' + asp;
     const html = '<ha-card style="' + cardStyle + '">' +
