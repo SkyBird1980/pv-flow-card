@@ -154,6 +154,7 @@ class PvFlowCard extends HTMLElement {
 
     // Pfeile werden gesammelt und NACH den Karten gezeichnet (damit sie nicht verdeckt werden)
     let flows = '';
+    const allFlows = !!(cfg.show_all_arrows);
     // Optionaler WR-Block (3. Kostal-String): nur wenn Entitaet wr_dc3 konfiguriert
     const wr3On = !!(cfg.entities && cfg.entities.wr_dc3);
     // PV -> Kostal (Ost links, West Mitte; wenn WR3-Block aktiv, schiebt sich West nach rechts)
@@ -165,24 +166,26 @@ class PvFlowCard extends HTMLElement {
     flows += flow('b', 382, 242, 538, 242, AC, kAc);
     // OpenDTU -> Haus
     flows += flow('b', 715, 178, 662, 206, AC, front);
-    // Netz <-> Haus
-    if (importing) flows += flow('e', 688, 344, 660, 286, IMP, grid);
+    // Netz <-> Haus: Bezug kommt von der NETZ-Seite, Einspeisung von der Haus-Seite (ueber der Klemme)
+    if (importing || allFlows) flows += flow('e', 688, 344, 640, 286, IMP, importing ? grid : 20);
     // Einspeisung von beiden WRs zum Netz, aufgeteilt nach AC-Anteil
     let kEx = 0, fEx = 0;
-    if (exporting) {
-      const ex = -grid;
+    if (exporting || allFlows) {
+      const ex = exporting ? -grid : 0;
       const tot = Math.max(1, kAc + front);
-      kEx = ex * kAc / tot;
-      fEx = ex - kEx;
-      if (kEx > 5) flows += flow('f', 382, 258, 648, 368, EXP, Math.max(kEx, 20));
-      if (fEx > 5) flows += flow('f', 795, 178, 762, 344, EXP, Math.max(fEx, 20));
+      kEx = exporting ? ex * kAc / tot : 120;
+      fEx = exporting ? ex - kEx : 80;
+      flows += flow('f', 382, 262, 648, 358, EXP, Math.max(kEx, 20));
+      flows += flow('f', 795, 184, 756, 344, EXP, Math.max(fEx, 20));
     }
     // OpenDTU-Überschuss -> Kostal WR (lädt BYD-Akku) — führt unter der PV-West-Fläche entlang
     const spX1 = 690, spY1 = 168, spX2 = 382, spY2 = 225;
-    if (surplusToBatt) flows += flow('b', spX1, spY1, spX2, spY2, AC, hoymilesSurplus);
-    // Batterie (mittig unter dem Kostal WR)
-    if (charging) flows += flow('c', 305, 276, 305, 338, CHG, -battP);
-    if (discharging) flows += flow('d', 305, 338, 305, 276, DIS, battP);
+    if (surplusToBatt || allFlows) flows += flow('b', spX1, spY1, spX2, spY2, AC, surplusToBatt ? hoymilesSurplus : 60);
+    // Batterie: Lädt von links, entlädt nach rechts — an der Batterieklemme
+    // (seitlich am Batteriekasten, links/rechts von der Mitte, oben am Kasten)
+    const bTopY = 338, bMidY = 397;
+    if (charging || allFlows) flows += flow('c', 252, bTopY, 270, bTopY + 40, CHG, charging ? -battP : 35);
+    if (discharging || allFlows) flows += flow('d', 338, bTopY + 40, 358, bTopY, DIS, discharging ? battP : 35);
 
     svg += box(90, 98, 140, 60, lbl(160, 118, sl('pv_ost_title', 'PV Ost'), 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, sl('pv_ost_sub', '6,15 kWp'), 10, sec));
     // Optionaler WR-Block zwischen PV Ost und PV West: gleicher Stil wie Ost/West
@@ -231,16 +234,17 @@ class PvFlowCard extends HTMLElement {
     svg += box(650, 344, 190, 106, lbl(745, 364, sl('grid_title', 'Netz (KSEM)'), 12, sec) + lbl(745, 386, f(Math.abs(grid)) + ' W', 16, '', 700) + lbl(745, 402, gdir[0], 11, gdir[1], 600) + lbl(745, 428, 'L1 ' + Math.round(vA) + ' · L2 ' + Math.round(vB) + ' · L3 ' + Math.round(vC) + ' V · ' + hz.toFixed(2).replace('.', ',') + ' Hz', 8, sec));
     // Alle Pfeile (auch bedingte)obersten Layer — NACH allen Karten gezeichnet
     svg += flows;
+    // Label-Positionen an die neuen Pfeil-Endpunkte anpassen
     if (exporting && kEx > 5) {
-      let ang = Math.atan2(368 - 258, 648 - 382) * 180 / Math.PI;
+      let ang = Math.atan2(358 - 262, 648 - 382) * 180 / Math.PI;
       if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
-      svg += '<text x="' + ((382 + 648) / 2).toFixed(0) + '" y="' + ((258 + 368) / 2 - 10).toFixed(0) + '" text-anchor="middle" font-size="13.5" font-weight="600" transform="rotate(' + ang.toFixed(1) + ' ' + ((382 + 648) / 2).toFixed(0) + ' ' + ((258 + 368) / 2 - 10).toFixed(0) + ')" style="fill:' + EXP + '">Einspeisung</text>';
+      svg += '<text x="' + ((382 + 648) / 2).toFixed(0) + '" y="' + ((262 + 358) / 2 - 10).toFixed(0) + '" text-anchor="middle" font-size="13.5" font-weight="600" transform="rotate(' + ang.toFixed(1) + ' ' + ((382 + 648) / 2).toFixed(0) + ' ' + ((262 + 358) / 2 - 10).toFixed(0) + ')" style="fill:' + EXP + '">Einspeisung</text>';
     }
     if (exporting && fEx > 5) {
-      const ang = Math.atan2(344 - 178, 762 - 795) * 180 / Math.PI;
-      svg += '<text x="' + ((795 + 762) / 2 + 14).toFixed(0) + '" y="' + ((178 + 344) / 2).toFixed(0) + '" text-anchor="middle" font-size="13.5" font-weight="600" transform="rotate(' + ang.toFixed(1) + ' ' + ((795 + 762) / 2 + 14).toFixed(0) + ' ' + ((178 + 344) / 2).toFixed(0) + ')" style="fill:' + EXP + '">Einspeisung</text>';
+      const ang = Math.atan2(344 - 184, 756 - 795) * 180 / Math.PI;
+      svg += '<text x="' + ((795 + 756) / 2 + 14).toFixed(0) + '" y="' + ((184 + 344) / 2).toFixed(0) + '" text-anchor="middle" font-size="13.5" font-weight="600" transform="rotate(' + ang.toFixed(1) + ' ' + ((795 + 756) / 2 + 14).toFixed(0) + ' ' + ((184 + 344) / 2).toFixed(0) + ')" style="fill:' + EXP + '">Einspeisung</text>';
     }
-    if (surplusToBatt) {
+    if (surplusToBatt || allFlows) {
       let ang = Math.atan2(spY2 - spY1, spX2 - spX1) * 180 / Math.PI;
       if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
       const mx = (spX1 + spX2) / 2, my = (spY1 + spY2) / 2 - 10;
@@ -443,6 +447,7 @@ class PvFlowCardEditor extends HTMLElement {
     // Optionen
     html += section('Optionen',
       '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="grid_invert"' + (cfg.grid_invert === true ? ' checked' : '') + '> Netz-Vorzeichen umdrehen (grid_invert)</label>' +
+      '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="show_all_arrows"' + (cfg.show_all_arrows === true ? ' checked' : '') + '> Alle Pfeile dauerhaft einblenden (Debug)</label>' +
       '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="footer"' + (cfg.footer !== false ? ' checked' : '') + '> Fußzeile anzeigen</label>'
     );
     // Entities/Labels: nach Wechselrichter-Kategorie gruppiert
@@ -470,6 +475,7 @@ class PvFlowCardEditor extends HTMLElement {
       if (t.type === 'checkbox') {
         const opt = t.getAttribute('data-opt');
         if (opt === 'grid_invert') { if (t.checked) this._ecSet(this._config, ['grid_invert'], true); else this._ecDel(this._config, ['grid_invert']); }
+        if (opt === 'show_all_arrows') { if (t.checked) this._ecSet(this._config, ['show_all_arrows'], true); else this._ecDel(this._config, ['show_all_arrows']); }
         if (opt === 'footer') { if (t.checked) this._ecDel(this._config, ['footer']); else this._ecSet(this._config, ['footer'], false); }
         this._fire();
         return;
