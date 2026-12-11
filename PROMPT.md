@@ -32,8 +32,11 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    Frame als `stroke-dashoffset` gesetzt — ein negativer `animation-delay` als
    CSS-Fix ist KEINE Lösung, die Animation startet sonst bei jedem
    `innerHTML`-Rebuild von vorn.
-   Ausnahmen (okay, da kurze/lus-Animationen): Pulsieren der Batterie,
-   Funkeln der Sterne.
+   Ausnahmen (okay, da kurze/lus-Animationen): Pulsieren der Batterie.
+   **Nicht mehr Ausnahme:** Das Funkeln der Sterne lief bisher per
+   CSS-Keyframe (`pvc-tw`) und wurde bei jedem Re-Render zurückgesetzt —
+   inzwischen läuft auch das über den rAF-Loop (`data-ph`/`data-dur` pro Stern,
+   Opacity-Sinus pro Frame).
 3. Wenn du eine **neue Dauer-Animation** einbaust: an denselben rAF-Loop
    andocken (`_startAnim`), Zustands-Zähler als Instanz-Property, Element-Position
    bzw. Animations-Parameter (bei Pfeilen: `data-dur`/`data-ph`) als
