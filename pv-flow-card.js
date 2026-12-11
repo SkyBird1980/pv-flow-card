@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261212f';
+const PVC_VERSION = '20261212g';
 window.pvFlowCardVersion = PVC_VERSION;
 
 class PvFlowCard extends HTMLElement {
@@ -128,7 +128,10 @@ class PvFlowCard extends HTMLElement {
       // Sternenhimmel: fixe Positionen, langsam funkelnd mit gestaffelten Delays
       const stars = [[35, 22], [95, 58], [160, 18], [225, 66], [290, 30], [350, 70], [420, 16], [560, 24], [625, 62], [690, 18], [755, 55], [820, 28], [865, 68], [505, 60], [120, 38], [330, 48], [600, 40], [780, 42]];
       stars.forEach((s, i) => {
-        svg += '<circle class="pvc-star" style="animation-delay:' + ((i * 0.47) % 3.2).toFixed(2) + 's;animation-duration:' + (2.6 + (i % 4) * 0.5).toFixed(1) + 's" cx="' + s[0] + '" cy="' + s[1] + '" r="' + (i % 3 === 0 ? 1.8 : 1.2) + '" fill="#ffffff"/>';
+        // Funkeln per rAF (_startAnim), nicht per CSS-Keyframe: bei jedem Re-Render
+        // wuerde die CSS-Animation von vorn starten (sichtbarer Reset). Phase ist
+        // deterministisch pro Stern (Index-basiert), Dauer 2,6-4,1s gestaffelt.
+        svg += '<circle class="pvc-star" data-ph="' + ((i * 0.47) % 3.2).toFixed(2) + '" data-dur="' + (2.6 + (i % 4) * 0.5).toFixed(1) + '" cx="' + s[0] + '" cy="' + s[1] + '" r="' + (i % 3 === 0 ? 1.8 : 1.2) + '" fill="#ffffff"/>';
       });
     }
     if (!isNight) {
@@ -309,7 +312,7 @@ class PvFlowCard extends HTMLElement {
     if (!isNaN(maxW) && maxW > 0) cardStyle += ';max-width:' + maxW + 'px';
     if (!isNaN(asp) && asp > 0) cardStyle += ';aspect-ratio:' + asp;
     const html = '<ha-card style="' + cardStyle + '">' +
-      '<style>.pvc-out{paint-order:stroke;stroke:#000000;stroke-width:3px;stroke-linejoin:round}.pvc-f{stroke-dasharray:9 13}.pvc-pulse{animation:pvc-pls 1.6s ease-in-out infinite}.pvc-star{animation:pvc-tw 3s ease-in-out infinite}@keyframes pvc-tw{0%,100%{opacity:0.15}50%{opacity:0.95}}@keyframes pvc-pls{0%,100%{opacity:0.9}50%{opacity:0.4}}</style>' +
+      '<style>.pvc-out{paint-order:stroke;stroke:#000000;stroke-width:3px;stroke-linejoin:round}.pvc-f{stroke-dasharray:9 13}.pvc-pulse{animation:pvc-pls 1.6s ease-in-out infinite}@keyframes pvc-pls{0%,100%{opacity:0.9}50%{opacity:0.4}}</style>' +
       '<svg viewBox="0 0 900 528" style="width:100%;height:auto;display:block">' + svg + '</svg></ha-card>';
     if (html === this._last) return;
     this._last = html;
@@ -325,14 +328,16 @@ class PvFlowCard extends HTMLElement {
     const spin = this.querySelector('svg .pvc-spin');
     const clouds = Array.from(this.querySelectorAll('svg .pvc-cloud'));
     const hasFlows = this.querySelector('svg .pvc-f') !== null;
-    if (!spin && clouds.length === 0 && !hasFlows) return;
+    const hasStars = this.querySelector('svg .pvc-star') !== null;
+    if (!spin && clouds.length === 0 && !hasFlows && !hasStars) return;
     let last = null;
     const step = (t) => {
       // Flow-Pfeile werden pro Frame neu abgefragt: beim Re-Render (innerHTML) werden
       // neue Pfeil-Elemente erzeugt; eine einmalige Query greift sonst ins Leere und
       // die Pfeile laufen statisch.
       const flows = Array.from(this.querySelectorAll('svg .pvc-f'));
-      const alive = (spin && spin.isConnected) || clouds.some((el) => el.isConnected) || flows.length > 0;
+      const stars = Array.from(this.querySelectorAll('svg .pvc-star'));
+      const alive = (spin && spin.isConnected) || clouds.some((el) => el.isConnected) || flows.length > 0 || stars.length > 0;
       if (!alive) { this._raf = null; return; }
       if (last === null) last = t;
       const dt = Math.min(0.25, (t - last) / 1000); // Tab-Wechsel abfedern
@@ -362,6 +367,14 @@ class PvFlowCard extends HTMLElement {
         el.setAttribute('stroke-dashoffset', (-off).toFixed(2));
       }
       this._flowT = (this._flowT || 0) + dt;
+      // Sterne: Funkeln (Opacity-Sinus) pro Frame, Phase/Dauer aus Daten-Attributen —
+      // uebersteht Re-Renders, damit das Funkeln nicht zurueckgesetzt wird.
+      for (const el of stars) {
+        const dur = parseFloat(el.getAttribute('data-dur')) || 3;
+        const ph = parseFloat(el.getAttribute('data-ph')) || 0;
+        const op = 0.55 + 0.4 * Math.sin((this._flowT + ph) * 2 * Math.PI / dur);
+        el.setAttribute('opacity', op.toFixed(2));
+      }
       this._raf = requestAnimationFrame(step);
     };
     this._raf = requestAnimationFrame(step);
