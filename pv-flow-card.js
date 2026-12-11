@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261212e';
+const PVC_VERSION = '20261212f';
 window.pvFlowCardVersion = PVC_VERSION;
 
 class PvFlowCard extends HTMLElement {
@@ -324,16 +324,21 @@ class PvFlowCard extends HTMLElement {
     if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
     const spin = this.querySelector('svg .pvc-spin');
     const clouds = Array.from(this.querySelectorAll('svg .pvc-cloud'));
-    const flows = Array.from(this.querySelectorAll('svg .pvc-f'));
-    if (!spin && clouds.length === 0 && flows.length === 0) return;
+    const hasFlows = this.querySelector('svg .pvc-f') !== null;
+    if (!spin && clouds.length === 0 && !hasFlows) return;
     let last = null;
     const step = (t) => {
-      if (!spin.isConnected && clouds.every((el) => !el.isConnected) && flows.every((el) => !el.isConnected)) { this._raf = null; return; }
+      // Flow-Pfeile werden pro Frame neu abgefragt: beim Re-Render (innerHTML) werden
+      // neue Pfeil-Elemente erzeugt; eine einmalige Query greift sonst ins Leere und
+      // die Pfeile laufen statisch.
+      const flows = Array.from(this.querySelectorAll('svg .pvc-f'));
+      const alive = (spin && spin.isConnected) || clouds.some((el) => el.isConnected) || flows.length > 0;
+      if (!alive) { this._raf = null; return; }
       if (last === null) last = t;
       const dt = Math.min(0.25, (t - last) / 1000); // Tab-Wechsel abfedern
       last = t;
       this._cloudT = (this._cloudT || 0) + dt;
-      if (spin.isConnected) {
+      if (spin && spin.isConnected) {
         this._rot = ((this._rot || 0) + dt * 360 / 26) % 360;
         spin.setAttribute('transform', 'rotate(' + this._rot.toFixed(2) + ' ' + spin.getAttribute('data-ox') + ' ' + spin.getAttribute('data-oy') + ')');
       }
@@ -351,7 +356,6 @@ class PvFlowCard extends HTMLElement {
       // Flow-Pfeile: Dash-Offset pro Pfeil, Dauer und Phasenversatz aus Daten-Attributen;
       // Offset laeuft unabhängig vom Render-Zyklus weiter -> kein Zuruecksetzen bei Reload.
       for (const el of flows) {
-        if (!el.isConnected) continue;
         const dur = parseFloat(el.getAttribute('data-dur')) || 2;
         const ph = parseFloat(el.getAttribute('data-ph')) || 0;
         const off = (this._flowT / dur * 22 + ph) % 22;
