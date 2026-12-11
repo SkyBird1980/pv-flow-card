@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261211t';
+const PVC_VERSION = '20261211v';
 window.pvFlowCardVersion = PVC_VERSION;
 
 class PvFlowCard extends HTMLElement {
@@ -48,12 +48,13 @@ class PvFlowCard extends HTMLElement {
     // Konfigurationstexte mit <, > oder & das Rendering nicht brechen.
     const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const sl = (k, d) => esc((cfg.labels && cfg.labels[k]) || d);
-    const dcOst = n(eid('pv_dc_ost'));
-    const dcWest = n(eid('pv_dc_west'));
+    const dcOst = n(eid('pv_dc1'));
+    const dcWest = n(eid('pv_dc2'));
     const kAc = n(eid('wr_ac'));
     const front = n(eid('front_ac'));
     const ch1 = n(eid('front_ch1'));
     const wrDc3 = n(eid('wr_dc3'));
+    const wrDc4 = n(eid('wr_dc4'));
     const ch2 = n(eid('front_ch2'));
     const ch3 = n(eid('front_ch3'));
     const ch4 = n(eid('front_ch4'));
@@ -167,15 +168,19 @@ class PvFlowCard extends HTMLElement {
     const allFlows = !!(cfg.show_all_arrows);
     // Optionaler WR-Block (3. Kostal-String): nur wenn Entitaet wr_dc3 konfiguriert
     const wr3On = !!(cfg.entities && cfg.entities.wr_dc3);
+    // Optionaler 4. String: gleiches Schema wie wr3, Box unten links vom WR
+    const wr4On = !!(cfg.entities && cfg.entities.wr_dc4);
     // PV Ost/West sind optional wie wr3: Box + Pfeil nur, wenn die Entität
     // in der Config gesetzt ist (kein Default-Rendering mit „0 W“)
-    const ostOn = !!(cfg.entities && cfg.entities.pv_dc_ost);
-    const westOn = !!(cfg.entities && cfg.entities.pv_dc_west);
+    const ostOn = !!(cfg.entities && cfg.entities.pv_dc1);
+    const westOn = !!(cfg.entities && cfg.entities.pv_dc2);
     // PV -> Kostal (Ost links, West Mitte; wenn WR3-Block aktiv, schiebt sich West nach rechts)
     if (ostOn) flows += flow('a', 160, 158, 268, 212, AMBER, dcOst);
     if (westOn) flows += flow('a', wr3On ? 500 : 450, 158, 342, 212, AMBER, dcWest);
     // WR3-Block (theoretischer 3. Kostal-String) -> Kostal WR: DC-Pfeil wie bei Ost/West
     if (wr3On) flows += flow('a', 334, 158, 322, 212, AMBER, wrDc3);
+    // 4. String (unten links vom WR) -> Kostal WR: eigener DC-Pfeil
+    if (wr4On) flows += flow('a', 162, 284, 250, 276, AMBER, wrDc4);
     // Kostal -> Haus
     flows += flow('b', 382, 242, 538, 242, AC, kAc);
     // OpenDTU -> Haus
@@ -200,14 +205,19 @@ class PvFlowCard extends HTMLElement {
     if (charging || allFlows) flows += flow('c', 293, 276, 293, 334, CHG, charging ? -battP : 35);
     if (discharging || allFlows) flows += flow('d', 317, 334, 317, 276, DIS, discharging ? battP : 35);
 
-    if (ostOn) svg += box(90, 98, 140, 60, lbl(160, 118, sl('pv_ost_title', 'PV Ost'), 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, sl('pv_ost_sub', '6,15 kWp'), 10, sec));
+    if (ostOn) svg += box(90, 98, 140, 60, lbl(160, 118, sl('pv1_title', 'PV Ost'), 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, sl('pv1_sub', '6,15 kWp'), 10, sec));
     // Optionaler WR-Block zwischen PV Ost und PV West: gleicher Stil wie Ost/West
     // (Titel, DC-Wert groß, kWp-Unterschrift) — kein eigener AC-Wert
     if (wr3On) {
       const wr3Sub = sl('wr3_sub', '');
       svg += box(266, 98, 136, 60, lbl(334, 118, sl('wr3_title', 'PV Süd'), 13, sec) + lbl(334, 140, f(wrDc3) + ' W', 17, '', 700) + (wr3Sub ? lbl(334, 153, wr3Sub, 10, sec) : ''));
     }
-    if (westOn) svg += box(430, 98, 140, 60, lbl(500, 118, sl('pv_west_title', 'PV West'), 13, sec) + lbl(500, 140, f(dcWest) + ' W', 17, '', 700) + lbl(500, 153, sl('pv_west_sub', '6,15 kWp'), 10, sec));
+    // Optionaler 4. String: unten links vom WR, gleicher Stil wie wr3 (Titel, DC-Wert, kWp)
+    if (wr4On) {
+      const wr4Sub = sl('wr4_sub', '');
+      svg += box(94, 284, 136, 60, lbl(162, 304, sl('wr4_title', 'PV 4'), 13, sec) + lbl(162, 326, f(wrDc4) + ' W', 17, '', 700) + (wr4Sub ? lbl(162, 339, wr4Sub, 10, sec) : ''));
+    }
+    if (westOn) svg += box(430, 98, 140, 60, lbl(500, 118, sl('pv2_title', 'PV West'), 13, sec) + lbl(500, 140, f(dcWest) + ' W', 17, '', 700) + lbl(500, 153, sl('pv2_sub', '6,15 kWp'), 10, sec));
     // Nur belegte Kanäle anzeigen (verfügbare Entität UND Wert != 0); leere Kanäle entfallen
     // Front-PV-Kanäle: 2 Zeilen, pro Zeile max. 2 Kanäle
     const chList = [['front_ch1', ch1], ['front_ch2', ch2], ['front_ch3', ch3], ['front_ch4', ch4]];
@@ -357,16 +367,17 @@ class PvFlowCardEditor extends HTMLElement {
     delete o[path[path.length - 1]];
   }
   _ent(key, label, dflt, hint) { return { key, label, dflt, hint: hint || '' }; }
-  _lbl(key, label, dflt) { return { key, label, dflt }; }
+  _lbl(key, label, dflt, hint) { return { key, label, dflt, hint: hint || '' }; }
   // Entitäten/Labels sind nach Wechselrichter/Anlage gruppiert (Kategorie-Keys
   // matching die render-Kategorien). Neue Keys hier eintragen (PROMPT-Regel 6).
   _defs() {
     return {
       entities: [
         { cat: 'Kostal WR', items: [
-          this._ent('pv_dc_ost', 'PV Ost (DC, optional)', '', 'sensor.wechselrichter_dc1_power'),
-          this._ent('pv_dc_west', 'PV West (DC, optional)', '', 'sensor.wechselrichter_dc2_power'),
-          this._ent('wr_dc3', 'PV Süd (DC, optional)', '', 'sensor.mein_dritter_string'),
+          this._ent('pv_dc1', 'PV 1 Ost (DC, optional)', '', 'sensor.wechselrichter_dc1_power'),
+          this._ent('pv_dc2', 'PV 2 West (DC, optional)', '', 'sensor.wechselrichter_dc2_power'),
+          this._ent('wr_dc3', 'PV 3 Süd (DC, optional)', '', 'sensor.mein_dritter_string'),
+          this._ent('wr_dc4', 'PV 4 (DC, optional)', '', 'sensor.mein_vierter_string'),
           this._ent('wr_ac', 'WR AC', 'sensor.wechselrichter_ac_power'),
           this._ent('battery_power', 'Batterie Leistung', 'sensor.wechselrichter_battery_power'),
           this._ent('battery_soc', 'Batterie SoC', 'sensor.wechselrichter_battery_soc'),
@@ -400,12 +411,14 @@ class PvFlowCardEditor extends HTMLElement {
       labels: [
         { cat: 'Kostal WR', items: [
           this._lbl('wr_title', 'WR Titel', 'Kostal WR'),
-          this._lbl('pv_ost_title', 'PV Ost Titel', 'PV Ost'),
-          this._lbl('pv_ost_sub', 'PV Ost Sub', '6,15 kWp'),
-          this._lbl('pv_west_title', 'PV West Titel', 'PV West'),
-          this._lbl('pv_west_sub', 'PV West Sub', '6,15 kWp'),
-          this._lbl('wr3_title', 'PV Süd Titel', 'PV Süd'),
-          this._lbl('wr3_sub', 'PV Süd Sub (kWp)', '', '4,60 kWp'),
+          this._lbl('pv1_title', 'PV 1 Titel', 'PV Ost'),
+          this._lbl('pv1_sub', 'PV 1 Sub', '6,15 kWp'),
+          this._lbl('pv2_title', 'PV 2 Titel', 'PV West'),
+          this._lbl('pv2_sub', 'PV 2 Sub', '6,15 kWp'),
+          this._lbl('wr3_title', 'PV 3 Titel', 'PV Süd'),
+          this._lbl('wr3_sub', 'PV 3 Sub (kWp)', '', '4,60 kWp'),
+          this._lbl('wr4_title', 'PV 4 Titel', 'PV 4'),
+          this._lbl('wr4_sub', 'PV 4 Sub (kWp)', '', '4,60 kWp'),
           this._lbl('battery_label', 'Batterie Label', 'HVS'),
           this._lbl('battery_capacity', 'Batterie Kapazität', '7,7 kWh'),
         ] },

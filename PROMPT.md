@@ -54,7 +54,7 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    nach jeder Editor-Änderung prüfen, dass alle vorhandenen Keys noch
    gerendert werden (Test-Checks: `data-key="..."` im Editor-HTML).
    Neue Keys in README dokumentieren.
-7. **Optionale Blöcke** (z. B. der 3. PV-String `wr_dc3`): werden nur
+7. **Optionale Blöcke** (z. B. die PV-Strings `wr_dc3` / `wr_dc4`): werden nur
    gerendert, wenn die Entität tatsächlich konfiguriert ist (`cfg.entities.key`
    gesetzt) — **kein Default in `DEFAULT_ENTITIES`**, im Editor leerer Default
    mit Platzhalter-Hinweis. Labels dazu laufen über `sl()` (z. B. `wr3_title`,

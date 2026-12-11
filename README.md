@@ -97,8 +97,10 @@ footer: false
 aspect: 1.7
 max_width: 700
 entities:
-  pv_dc_ost: sensor.meine_pv_ost        # optional — ohne Entry keine PV-Ost-Box
-  pv_dc_west: sensor.meine_pv_west      # optional — ohne Entry keine PV-West-Box
+  pv_dc1: sensor.meine_pv_ost           # PV 1 Ost (optional - ohne Entry keine Box)
+  pv_dc2: sensor.meine_pv_west          # PV 2 West (optional - ohne Entry keine Box)
+  wr_dc3: sensor.mein_string_sued       # PV 3 Süd (optional - ohne Entry kein Block)
+  wr_dc4: sensor.mein_string_vierter    # PV 4 (optional - ohne Entry kein Block)
   wr_ac: sensor.mein_wr                 # Default: sensor.wechselrichter_ac_power
   front_ac: sensor.zweite_anlage        # Default: sensor.opendtu_ac_power
   front_ch1: sensor.ch1                 # Default: sensor.front_ch1_power
@@ -121,12 +123,14 @@ entities:
   export_day: sensor.einspeisung_tag    # Default: sensor.keller_wye_..._einspeisung_tag (Wh)
   sun: sun.meine_sonne                  # Default: sun.sun
 labels:
-  pv_ost_title: "Dach Südost"           # Default: "PV Ost"
-  pv_ost_sub: "5,98 kWp"               # Default: "6,15 kWp"
-  pv_west_title: "Dach Südwest"        # Default: "PV West"
-  pv_west_sub: "5,98 kWp"              # Default: "6,15 kWp"
+  pv1_title: "Dach Südost"             # PV 1 Titel, Default: "PV Ost"
+  pv1_sub: "5,98 kWp"                  # Default: "6,15 kWp"
+  pv2_title: "Dach Südwest"            # PV 2 Titel, Default: "PV West"
+  pv2_sub: "5,98 kWp"                  # Default: "6,15 kWp"
   wr3_title: "PV Süd"                  # Default: "PV Süd" (nur mit wr_dc3 sichtbar)
   wr3_sub: "4,60 kWp"                  # Default: leer (Zeile wird ausgeblendet)
+  wr4_title: "PV Nord"                 # Default: "PV 4" (nur mit wr_dc4 sichtbar)
+  wr4_sub: "3,20 kWp"                  # Default: leer (Zeile wird ausgeblendet)
   front_title: "Balkonkraftwerk"       # Default: "Front PV"
   front_sub: "Hoymiles (OpenDTU)"      # Default: "OpenDTU (Hoymiles)"
   front_wp: "2× 430 Wp"                # Default: "3× 430 Wp"
@@ -148,14 +152,16 @@ labels:
 | Key | Default-Entität | Bedeutung |
 |---|---|---|
 | `sun` | `sun.sun` | Sonnenstand (Elevation/Azimut) |
-| `pv_dc_ost` | *(kein Default — optional)* | PV Ost (DC); Box nur sichtbar wenn gesetzt |
-| `pv_dc_west` | *(kein Default — optional)* | PV West (DC); Box nur sichtbar wenn gesetzt |
+| `pv_dc1` | *(kein Default — optional)* | PV 1 Ost (DC); Box nur sichtbar wenn gesetzt |
+| `pv_dc2` | *(kein Default — optional)* | PV 2 West (DC); Box nur sichtbar wenn gesetzt |
 | `wr_ac` | `sensor.wechselrichter_ac_power` | WR AC-Leistung (<0 = lädt Speicher) |
 | `front_ac` | `sensor.opendtu_ac_power` | Zweite PV-Anlage / Eigenproduktion (AC) |
 | `front_ch1` … `front_ch4` | `sensor.front_ch1_power` … | Kanäle der zweiten Anlage |
 | `front_dc` | `sensor.opendtu_dc_power` | DC-Leistung der zweiten Anlage |
-| `wr_dc3` | *(kein Default — optional)* | 3. PV-String (DC); Block nur sichtbar wenn gesetzt |
-| `wr3_title` / `wr3_sub` | *(Labels)* | Titel + kWp-Unterschrift des 3. Blocks (z. B. „PV Süd“ / „4,6 kWp") |
+| `wr_dc3` | *(kein Default - optional)* | 3. PV-String (DC); Block nur sichtbar wenn gesetzt |
+| `wr_dc4` | *(kein Default - optional)* | 4. PV-String (DC); Block unten links vom WR, nur sichtbar wenn gesetzt |
+| `wr3_title` / `wr3_sub` | *(Labels)* | Titel + kWp-Unterschrift des 3. Blocks (z. B. "PV Süd" / "4,6 kWp") |
+| `wr4_title` / `wr4_sub` | *(Labels)* | Titel + kWp-Unterschrift des 4. Blocks (Default-Titel "PV 4") |
 | `battery_power` | `sensor.wechselrichter_battery_power` | Speicher (<0 = lädt) |
 | `battery_soc` | `sensor.wechselrichter_battery_soc` | SoC in % |
 | `battery_kwh` | `number.batterie_kapazitat_aktuell` | nutzbare Kapazität kWh |
