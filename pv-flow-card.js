@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261212h';
+const PVC_VERSION = '20261212i';
 window.pvFlowCardVersion = PVC_VERSION;
 
 class PvFlowCard extends HTMLElement {
@@ -181,13 +181,14 @@ class PvFlowCard extends HTMLElement {
     // in der Config gesetzt ist (kein Default-Rendering mit „0 W“)
     const ostOn = allFlows || !!(cfg.entities && cfg.entities.pv_dc1);
     const westOn = allFlows || !!(cfg.entities && cfg.entities.pv_dc2);
-    // PV -> Kostal (Ost links, West Mitte; wenn WR3-Block aktiv, schiebt sich West nach rechts)
+    // PV -> Kostal (PV 1 links, PV 2 Mitte, PV 3 rechts)
     // show_all_arrows: Pfeile auch ohne konfigurierte Entität zeichnen (Dummy-Wert 20)
     const fw = (v) => (allFlows && !(v >= 15) ? 20 : v);
     if (ostOn) flows += flow('a', 160, 158, 268, 212, AMBER, fw(dcOst));
-    if (westOn) flows += flow('a', wr3On ? 500 : 450, 158, 342, 212, AMBER, fw(dcWest));
-    // WR3-Block (theoretischer 3. Kostal-String) -> Kostal WR: DC-Pfeil wie bei Ost/West
-    if (wr3On) flows += flow('a', 334, 158, 322, 212, AMBER, fw(wrDc3));
+    // PV 2 (Mitte) -> Kostal WR
+    if (westOn) flows += flow('a', 334, 158, 322, 212, AMBER, fw(dcWest));
+    // PV 3 (rechts) -> Kostal WR: DC-Pfeil wie bei PV 1/PV 2
+    if (wr3On) flows += flow('a', 500, 158, 342, 212, AMBER, fw(wrDc3));
     // 4. String (unten links vom WR) -> Kostal WR: eigener DC-Pfeil
     if (wr4On) flows += flow('a', 162, 300, 250, 276, AMBER, fw(wrDc4));
     // Kostal -> Haus
@@ -221,18 +222,20 @@ class PvFlowCard extends HTMLElement {
     if (discharging || allFlows) flows += flow('d', 317, 334, 317, 276, DIS, discharging ? battP : 35);
 
     if (ostOn) svg += box(90, 98, 140, 60, lbl(160, 118, sl('pv1_title', 'PV 1'), 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, sl('pv1_sub', '6,15 kWp'), 10, sec));
-    // Optionaler WR-Block zwischen PV Ost und PV West: gleicher Stil wie Ost/West
-    // (Titel, DC-Wert groß, kWp-Unterschrift) — kein eigener AC-Wert
-    if (wr3On) {
-      const wr3Sub = sl('wr3_sub', '');
-      svg += box(266, 98, 136, 60, lbl(334, 118, sl('wr3_title', 'PV 3'), 13, sec) + lbl(334, 140, f(wrDc3) + ' W', 17, '', 700) + (wr3Sub ? lbl(334, 153, wr3Sub, 10, sec) : ''));
-    }
+    // PV-2-Box in der Mitte (PV2/PV3 getauscht wie im Kodi-Addon v2.1.8):
+    // gleicher Stil wie PV 1 (Titel, DC-Wert groß, kWp-Unterschrift) — kein eigener AC-Wert
+    if (westOn) svg += box(266, 98, 136, 60, lbl(334, 118, sl('pv2_title', 'PV 2'), 13, sec) + lbl(334, 140, f(dcWest) + ' W', 17, '', 700) + lbl(334, 153, sl('pv2_sub', '6,15 kWp'), 10, sec));
     // Optionaler 4. String: unten links vom WR, gleicher Stil wie wr3 (Titel, DC-Wert, kWp)
     if (wr4On) {
       const wr4Sub = sl('wr4_sub', '');
       svg += box(94, 300, 136, 60, lbl(162, 320, sl('wr4_title', 'PV 4'), 13, sec) + lbl(162, 342, f(wrDc4) + ' W', 17, '', 700) + (wr4Sub ? lbl(162, 355, wr4Sub, 10, sec) : ''));
     }
-    if (westOn) svg += box(430, 98, 140, 60, lbl(500, 118, sl('pv2_title', 'PV 2'), 13, sec) + lbl(500, 140, f(dcWest) + ' W', 17, '', 700) + lbl(500, 153, sl('pv2_sub', '6,15 kWp'), 10, sec));
+    // PV-3-Box rechts (PV2/PV3 getauscht wie im Kodi-Addon v2.1.8):
+    // optionaler Block, gleicher Stil wie die mittlere PV-Box
+    if (wr3On) {
+      const wr3Sub = sl('wr3_sub', '');
+      svg += box(430, 98, 140, 60, lbl(500, 118, sl('wr3_title', 'PV 3'), 13, sec) + lbl(500, 140, f(wrDc3) + ' W', 17, '', 700) + (wr3Sub ? lbl(500, 153, wr3Sub, 10, sec) : ''));
+    }
     // Nur belegte Kanäle anzeigen (verfügbare Entität UND Wert != 0); leere Kanäle entfallen
     // Balkonkraftwerk-Kanäle: 2 Zeilen, pro Zeile max. 2 Kanäle
     const chList = [['bkw_ch1', ch1], ['bkw_ch2', ch2], ['bkw_ch3', ch3], ['bkw_ch4', ch4]];
