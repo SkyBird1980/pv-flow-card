@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261212j';
+const PVC_VERSION = '20261213a';
 window.pvFlowCardVersion = PVC_VERSION;
 
 class PvFlowCard extends HTMLElement {
@@ -494,7 +494,65 @@ class PvFlowCardEditor extends HTMLElement {
 
   setConfig(config) {
     this._config = config || {};
-    this._render();
+    // Beim ersten setConfig komplett rendern; danach NUR die Werte synchronisieren,
+    // die sich durch die Eingabe geaendert haben. Ein Total-Re-Render (innerHTML)
+    // bei jedem Tastendruck wuerde die fokussierte Eingabezeile zerstoeren und der
+    // Fokus aus dem Feld springen (HA schickt die Config nach jeder Eingabe zurueck).
+    if (!this._rendered) {
+      this._render();
+      this._rendered = true;
+    } else {
+      this._syncValues();
+    }
+  }
+
+  // Flache Lookup-Tabelle: key -> { kind, dflt } (fuer den Sync nach setConfig-Echo)
+  _defIndex() {
+    if (!this._defIdx) {
+      const defs = this._defs();
+      const idx = {};
+      for (const g of defs.entities) for (const d of g.items) idx[d.key] = { kind: 'entities', dflt: d.dflt || '' };
+      for (const g of defs.labels) for (const d of g.items) idx[d.key] = { kind: 'labels', dflt: d.dflt || '' };
+      this._defIdx = idx;
+    }
+    return this._defIdx;
+  }
+
+  // Aktualisiert nach setConfig-Echo nur die Felder, deren Wert sich zurueckgemeldet
+  // hat. Aktive Eingaben (document.activeElement) werden uebersprungen, damit die
+  // laufende Eingabe nicht ueberschrieben wird. Keine DOM-Struktur-Aenderung =>
+  // Fokus bleibt im aktuellen Feld.
+  _syncValues() {
+    const cfg = this._config || {};
+    const idx = this._defIndex();
+    for (const inp of this.querySelectorAll('input[data-kind][data-key]')) {
+      if (inp === document.activeElement) continue;
+      const kind = inp.getAttribute('data-kind');
+      const key = inp.getAttribute('data-key');
+      const meta = idx[key];
+      if (!meta || meta.kind !== kind) continue;
+      const want = this._ecVal(cfg, [kind, key], meta.dflt);
+      if (inp.value !== want) inp.value = want;
+    }
+    // Checkboxen mitfuehren (grid_invert / show_all_arrows / footer)
+    const boxes = {
+      grid_invert: cfg.grid_invert === true,
+      show_all_arrows: cfg.show_all_arrows === true,
+      footer: cfg.footer !== false,
+    };
+    for (const cb of this.querySelectorAll('input[type=checkbox][data-opt]')) {
+      const opt = cb.getAttribute('data-opt');
+      if (opt in boxes && cb.checked !== boxes[opt]) cb.checked = boxes[opt];
+    }
+  }
+
+  connectedCallback() {
+    // Falls die Config vor dem Einfuegen in den DOM kam (HA kann setConfig vor
+    // connectedCallback aufrufen), jetzt erst rendern - sonst bleibt das Feld leer.
+    if (!this._rendered && this._config) {
+      this._render();
+      this._rendered = true;
+    }
   }
 
   _fire() {
