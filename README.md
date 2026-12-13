@@ -5,12 +5,15 @@ drehende Sonne oder Sternenhimmel, treibende Wolken, animierte Leistungspfeile
 zwischen PV, Wallbox/WR, Haus, Speicher und Netz — alles in einer SVG-Card,
 ohne Abhängigkeiten (kein Chart-Bibliotheken, reines Vanilla-JS + SVG).
 
-![PV Flow Card — Konfigurations-Editor](screenshot-editor.png)
-*Der Konfigurations-Dialog: Optionen, Entitäten und Beschriftungen direkt in der HA-UI pflegen*
+![PV Flow Card — Nachtansicht](screenshot.png)
+*Die Card in Aktion: Sternenhimmel, animierte Leistungspfeile, Speicher- und Netzdetails*
 
 ![PV Flow Card in Aktion](pv-flow-demo.gif)
 
 *Demo in Aktion* (als [MP4 in höherer Auflösung](pv-flow-demo.mp4), ~2,4 MB)
+
+![PV Flow Card — Konfigurations-Editor](screenshot-editor.png)
+*Der Konfigurations-Dialog: Optionen, Entitäten und Beschriftungen direkt in der HA-UI pflegen*
 
 ## Features
 
