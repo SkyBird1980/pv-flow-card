@@ -5,8 +5,8 @@ drehende Sonne oder Sternenhimmel, treibende Wolken, animierte Leistungspfeile
 zwischen PV, Wallbox/WR, Haus, Speicher und Netz — alles in einer SVG-Card,
 ohne Abhängigkeiten (kein Chart-Bibliotheken, reines Vanilla-JS + SVG).
 
-![PV Flow Card — Nachtansicht](screenshot.png)
-*Die Card in Aktion: Sternenhimmel, animierte Leistungspfeile, Speicher- und Netzdetails*
+![PV Flow Card — Tagesansicht](screenshot.png)
+*Die Card in Aktion: Animierte Sonne mit Tagesverlauf + Wolken, animierte Leistungspfeile, Speicher- und Netzdetails*
 
 ![PV Flow Card in Aktion](pv-flow-demo.gif)
 
