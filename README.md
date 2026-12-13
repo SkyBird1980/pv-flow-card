@@ -43,16 +43,17 @@ ohne Abhängigkeiten (kein Chart-Bibliotheken, reines Vanilla-JS + SVG).
 
 ### Variante A: Mit HACS (empfohlen)
 
-Voraussetzung: [HACS](https://hacs.xyz) ist in Home Assistant installiert.
+Voraussetzung: Seit dem Marketplace installier ist braucht man kein HACS mehr.
 
-1. HACS öffnen → oben rechts ⋮ → **„Benutzerdefinierte Repositorys”**
+1. Einstellungen -> Marketplace (evtl Benutzervereinbarung bestätigen) → oben rechts ⋮ → **„Benutzerdefinierte Repositorys”**
    (Custom repositories).
-2. Repository-URL eintragen: `https://github.com/SkyBird1980/pv-flow-card`
+   Inzwischen braucht man 
+3. Repository-URL eintragen: `https://github.com/SkyBird1980/pv-flow-card`
    Kategorie: **Dashboard** (lovelace).
-3. Unter „Integrationen” nach **„PV Flow Card”** suchen und installieren.
+4. Unter „Integrationen” nach **„PV Flow Card”** suchen und installieren.
    HACS legt die Datei automatisch als Resource an — manuelles
    Resources-Eintragen entfällt.
-4. Card zum Dashboard hinzufügen (Abschnitt unten).
+5. Card zum Dashboard hinzufügen (Abschnitt unten).
 
 Updates können anschließend bequem über HACS eingespielt werden.
 
