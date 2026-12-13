@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261212i';
+const PVC_VERSION = '20261212j';
 window.pvFlowCardVersion = PVC_VERSION;
 
 class PvFlowCard extends HTMLElement {
@@ -184,15 +184,15 @@ class PvFlowCard extends HTMLElement {
     // PV -> Kostal (PV 1 links, PV 2 Mitte, PV 3 rechts)
     // show_all_arrows: Pfeile auch ohne konfigurierte Entität zeichnen (Dummy-Wert 20)
     const fw = (v) => (allFlows && !(v >= 15) ? 20 : v);
-    if (ostOn) flows += flow('a', 160, 158, 268, 212, AMBER, fw(dcOst));
-    // PV 2 (Mitte) -> Kostal WR
-    if (westOn) flows += flow('a', 334, 158, 322, 212, AMBER, fw(dcWest));
+    if (ostOn) flows += flow('a', 160, 158, 290, 212, AMBER, fw(dcOst));
+    // PV 2 (Mitte) -> Kostal WR: senkrecht auf die WR-Mitte (334)
+    if (westOn) flows += flow('a', 334, 158, 334, 212, AMBER, fw(dcWest));
     // PV 3 (rechts) -> Kostal WR: DC-Pfeil wie bei PV 1/PV 2
-    if (wr3On) flows += flow('a', 500, 158, 342, 212, AMBER, fw(wrDc3));
+    if (wr3On) flows += flow('a', 500, 158, 378, 212, AMBER, fw(wrDc3));
     // 4. String (unten links vom WR) -> Kostal WR: eigener DC-Pfeil
-    if (wr4On) flows += flow('a', 162, 300, 250, 276, AMBER, fw(wrDc4));
+    if (wr4On) flows += flow('a', 162, 300, 278, 276, AMBER, fw(wrDc4));
     // Kostal -> Haus
-    flows += flow('b', 382, 242, 538, 242, AC, kAc);
+    flows += flow('b', 410, 242, 538, 242, AC, kAc);
     // OpenDTU -> Haus
     flows += flow('b', 715, 178, 662, 206, AC, bkw);
     // Netz <-> Haus: Bezug kommt von der NETZ-Seite, Einspeisung von der Haus-Seite (ueber der Klemme)
@@ -210,16 +210,16 @@ class PvFlowCard extends HTMLElement {
       const tot = Math.max(1, Math.abs(kAc) + Math.abs(bkw));
       kEx = exporting ? ex * Math.abs(kAc) / tot : 120;
       fEx = exporting ? ex - kEx : 80;
-      if (kOn || allFlows) flows += flow('f', 382, 262, 648, 358, EXP, exporting ? Math.max(kEx, 20) : 20);
+      if (kOn || allFlows) flows += flow('f', 410, 262, 648, 358, EXP, exporting ? Math.max(kEx, 20) : 20);
       if (fOn || allFlows) flows += flow('f', 795, 184, 756, 344, EXP, exporting ? Math.max(fEx, 20) : 20);
     }
     // OpenDTU-Überschuss -> Kostal WR (lädt BYD-Akku) — führt unter der PV-West-Fläche entlang
-    const spX1 = 690, spY1 = 168, spX2 = 382, spY2 = 225;
+    const spX1 = 690, spY1 = 168, spX2 = 410, spY2 = 225;
     if (surplusToBatt || allFlows) flows += flow('b', spX1, spY1, spX2, spY2, AC, surplusToBatt ? hoymilesSurplus : 60);
     // Batterie: Pfeile kommen wie zuvor vom Kostal WR, docken oben an der Batterie
     // aber leicht versetzt an (Laden links, Entladen rechts von der Mitte)
-    if (charging || allFlows) flows += flow('c', 293, 276, 293, 334, CHG, charging ? -battP : 35);
-    if (discharging || allFlows) flows += flow('d', 317, 334, 317, 276, DIS, discharging ? battP : 35);
+    if (charging || allFlows) flows += flow('c', 321, 276, 321, 334, CHG, charging ? -battP : 35);
+    if (discharging || allFlows) flows += flow('d', 345, 334, 345, 276, DIS, discharging ? battP : 35);
 
     if (ostOn) svg += box(90, 98, 140, 60, lbl(160, 118, sl('pv1_title', 'PV 1'), 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, sl('pv1_sub', '6,15 kWp'), 10, sec));
     // PV-2-Box in der Mitte (PV2/PV3 getauscht wie im Kodi-Addon v2.1.8):
@@ -255,21 +255,23 @@ class PvFlowCard extends HTMLElement {
     bkwBox += lbl(777, chY + 3, sl('bkw_wp', '3× 430 Wp'), 9, sec);
     const bkwH = 88 + Math.max(0, chLines.length - 1) * 11;
     svg += box(690, 90, 175, bkwH, bkwBox);
-    svg += box(230, 212, 152, 64, lbl(306, 231, sl('wr_title', 'Kostal WR'), 13, sec) + lbl(306, 252, f(kAc) + ' W AC', 16, '', 700) + lbl(306, 268, 'DC ' + f(dcOst + dcWest) + ' W', 10, sec));
+    // Kostal WR mittig unter der PV-2-Box (Mitte x=334)
+    svg += box(258, 212, 152, 64, lbl(334, 231, sl('wr_title', 'Kostal WR'), 13, sec) + lbl(334, 252, f(kAc) + ' W AC', 16, '', 700) + lbl(334, 268, 'DC ' + f(dcOst + dcWest) + ' W', 10, sec));
     svg += box(540, 206, 160, 80, lbl(620, 226, sl('house_title', '🏠 Haus'), 13, sec) + lbl(620, 250, f(house) + ' W', 17, '', 700) + lbl(620, 268, sl('house_sub', 'Verbrauch (geglättet)'), 10, sec));
 
+    // Batterie mittig unter dem Kostal WR (x-Mitte 334, wie die WR-Box)
     const bh = 94 * soc / 100;
     const by = 348 + (94 - bh);
     const bcol = charging ? CHG : discharging ? DIS : '#64748b';
-    svg += '<rect x="292" y="336" width="26" height="8" rx="2" fill="rgba(128,128,128,0.6)"/>';
-    svg += '<rect x="270" y="344" width="70" height="106" rx="10" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="rgba(128,128,128,0.5)" stroke-width="2"/>';
-    svg += '<rect class="' + ((charging || discharging) ? 'pvc-pulse' : '') + '" x="276" y="' + by.toFixed(1) + '" width="58" height="' + Math.max(0, bh).toFixed(1) + '" rx="6" fill="' + bcol + '" opacity="0.85"/>';
+    svg += '<rect x="320" y="336" width="26" height="8" rx="2" fill="rgba(128,128,128,0.6)"/>';
+    svg += '<rect x="298" y="344" width="70" height="106" rx="10" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="rgba(128,128,128,0.5)" stroke-width="2"/>';
+    svg += '<rect class="' + ((charging || discharging) ? 'pvc-pulse' : '') + '" x="304" y="' + by.toFixed(1) + '" width="58" height="' + Math.max(0, bh).toFixed(1) + '" rx="6" fill="' + bcol + '" opacity="0.85"/>';
     // Batterie-Text mit dunkler Kontur (paint-order:stroke), damit es auch auf pulsierender Fuellung lesbar bleibt
     const lblO = (x, y, t, size, fill, weight) => '<text class="pvc-out" x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + ((size || 12) * 1.35) + '"' + (weight ? ' font-weight="' + weight + '"' : '') + ' style="fill:' + (fill || 'var(--primary-text-color)') + '">' + t + '</text>';
-    svg += lblO(305, 400, Math.round(soc) + ' %', 19, '', 700);
-    svg += lblO(305, 418, (charging ? '+' : discharging ? '−' : '') + f(Math.abs(battP)) + ' W', 12, '', 600);
-    svg += lblO(305, 434, charging ? 'Lädt' : discharging ? 'Entlädt' : 'Hält', 10, charging ? CHG : discharging ? DIS : '#ffffff', 600);
-    svg += lblO(305, 468, sl('battery_label', 'HVS') + ' · ' + kwh.toFixed(1).replace('.', ',') + ' kWh / ' + sl('battery_capacity', '7,7 kWh'), 11, '', 600);
+    svg += lblO(333, 400, Math.round(soc) + ' %', 19, '', 700);
+    svg += lblO(333, 418, (charging ? '+' : discharging ? '−' : '') + f(Math.abs(battP)) + ' W', 12, '', 600);
+    svg += lblO(333, 434, charging ? 'Lädt' : discharging ? 'Entlädt' : 'Hält', 10, charging ? CHG : discharging ? DIS : '#ffffff', 600);
+    svg += lblO(333, 468, sl('battery_label', 'HVS') + ' · ' + kwh.toFixed(1).replace('.', ',') + ' kWh / ' + sl('battery_capacity', '7,7 kWh'), 11, '', 600);
 
     const gdir = importing ? ['Bezug', IMP] : exporting ? ['Einspeisung', EXP] : ['—', sec];
     svg += box(650, 344, 190, 106, lbl(745, 364, sl('grid_title', 'Netz (KSEM)'), 12, sec) + lbl(745, 386, f(Math.abs(grid)) + ' W', 16, '', 700) + lbl(745, 402, gdir[0], 11, gdir[1], 600) + lbl(745, 428, 'L1 ' + Math.round(vA) + ' · L2 ' + Math.round(vB) + ' · L3 ' + Math.round(vC) + ' V · ' + hz.toFixed(2).replace('.', ',') + ' Hz', 8, sec));
@@ -277,9 +279,9 @@ class PvFlowCard extends HTMLElement {
     svg += flows;
     // Label-Positionen an die neuen Pfeil-Endpunkte anpassen
     if ((exporting || allFlows) && kEx > 5 && (kOn || allFlows)) {
-      let ang = Math.atan2(358 - 262, 648 - 382) * 180 / Math.PI;
+      let ang = Math.atan2(358 - 262, 648 - 410) * 180 / Math.PI;
       if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
-      svg += '<text x="' + ((382 + 648) / 2).toFixed(0) + '" y="' + ((262 + 358) / 2 - 10).toFixed(0) + '" text-anchor="middle" font-size="13.5" font-weight="600" transform="rotate(' + ang.toFixed(1) + ' ' + ((382 + 648) / 2).toFixed(0) + ' ' + ((262 + 358) / 2 - 10).toFixed(0) + ')" style="fill:' + EXP + '">Einspeisung</text>';
+      svg += '<text x="' + ((410 + 648) / 2).toFixed(0) + '" y="' + ((262 + 358) / 2 - 10).toFixed(0) + '" text-anchor="middle" font-size="13.5" font-weight="600" transform="rotate(' + ang.toFixed(1) + ' ' + ((410 + 648) / 2).toFixed(0) + ' ' + ((262 + 358) / 2 - 10).toFixed(0) + ')" style="fill:' + EXP + '">Einspeisung</text>';
     }
     if ((exporting || allFlows) && fEx > 5 && (fOn || allFlows)) {
       const ang = Math.atan2(344 - 184, 756 - 795) * 180 / Math.PI;
