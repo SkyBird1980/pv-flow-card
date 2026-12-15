@@ -64,10 +64,16 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    nicht hart verdrahten — so bleibt die Card ohne Code-Änderung anpassbar.
    Weitere Config-Optionen: `grid_invert` (Netz-Vorzeichen), `show_all_arrows`
    (Debug: alle bedingten Pfeile dauerhaft zeigen), `footer: false`
-   (Fußzeile aus), `aspect` (Seitenverhältnis) und `max_width` (Breite px).
+   (Fußzeile aus), `language` (Textsprache `de` (Standard) oder `en`),
+   `aspect` (Seitenverhältnis) und `max_width` (Breite px).
+   Entitäten-Felder im Editor bekommen zusaetzlich eine **Autocomplete-
+   Auswahlliste** aller in HA vorhandenen Entitaeten (`set hass(h)`-Setter im
+   Editor baut `<datalist id="pvc-entity-list">` aus `hass.states`; die
+   Inputs tragen `list="pvc-entity-list"`). Label-Felder bleiben frei.
    **Jede neue Option muss BOTH places erscheinen:** im Card-Code (Config-
    Auswertung) UND im Editor (`PvFlowCardEditor` — Checkboxen via `data-opt`,
-   Felder via `_defs()`/`row()`), sonst fehlt sie im Konfigurations-Dialog.
+   Selects via `data-opt`, Felder via `_defs()`/`row()`), sonst fehlt sie im
+   Konfigurations-Dialog.
    **Editor-Felder dürfen beim Umbau/Umgruppieren nicht verloren gehen** —
    nach jeder Editor-Änderung prüfen, dass alle vorhandenen Keys noch
    gerendert werden (Test-Checks: `data-key="..."` im Editor-HTML).
@@ -77,8 +83,18 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    gesetzt) — **kein Default in `DEFAULT_ENTITIES`**, im Editor leerer Default
    mit Platzhalter-Hinweis. Labels dazu laufen über `sl()` (z. B. `wr3_title`,
    `wr3_sub`).
-8. Text/Labels sind Deutsch, `toLocaleString('de-DE')` und Komma-Dezimal
-   (`.toFixed(1).replace('.', ',')`) für Zahlen.
+   **Editor-Verhalten (Draft):** Editor-Felder zeigen nur gespeicherte Werte;
+   der Default steht als grauer Platzhalter. Tippen schreibt nichts in die
+   Config (Draft-Set), übernommen wird per Feldwechsel (`change`), Enter oder
+   Klick außerhalb des Editors; leeres Feld löscht den Key aus der Config.
+8. **Texte sind sprachabhängig** (nicht mehr fest Deutsch): Alle Card-Texte
+   (Pfeil-Labels, Statusmeldungen, Default-Beschriftungen, Fußzeile) kommen
+   aus der `PVC_I18N`-Tabelle (Zeile ~9), selektiert über `language`
+   (`de` Standard, `en`). Zahlen-/Datumsformate folgen der Sprache:
+   `dec(v, d)` (Komma-Dezimal de / Punkt-Dezimal en) und `f(v)`
+   (`toLocaleString('de-DE'/'en-US')`). Neue Texte immer über `T.*` bzw.
+   `sl(key, T.key)` einbauen — explizite `labels:`-Werte haben immer Vorrang
+   vor den Sprach-Defaults.
 9. Der Sonnen-Bogen und alle Koordinaten rechnen mit `viewBox`-Einheiten
    (0–900 × 0–528), nicht Pixel. Neue Elemente in dieses Koordinatensystem
    einordnen; Himmelsbereiche nicht über y≈116 hinaus mit Deko belegen

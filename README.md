@@ -33,7 +33,13 @@ ohne Abhängigkeiten (kein Chart-Bibliotheken, reines Vanilla-JS + SVG).
   Tageserträge, Autarkiequote
 - **Konfigurierbar**: Entitäts-IDs und Beschriftungen ohne Code-Änderung
   per Card-Konfiguration (`entities:` / `labels:`) anpassbar — und seit
-  Version 2 auch über den **Konfigurations-Dialog** der Card (UI in HA)
+  Version 2 auch über den **Konfigurations-Dialog** der Card (UI in HA). Im
+  Dialog lassen sich alle Entitäten-Felder direkt aus einer **Auswahlliste
+  der in HA vorhandenen Entitäten** wählen (Autocomplete mit ID + freundlichem Namen).
+- **Sprachwahl**: Alle Pfeil-Texte, Statusmeldungen und Default-Beschriftungen
+  wahlweise **Deutsch (Standard)** oder **Englisch** (`language: de|en`) — auch
+  im Konfigurations-Dialog umschaltbar; Zahlen- und Datumsformate folgen der
+  Sprache
 - **Größe einstellbar**: Standard ist die volle Kartenbreite; `aspect`
   (Seitenverhältnis), `width` (z. B. `"75%"`) und `max_width` (Breite
   in px) erlauben Overrides
@@ -76,6 +82,7 @@ dafür, dass HACS die Card korrekt als Dashboard-Card erkennt.*
 ```yaml
 type: custom:pv-flow-card
 # optional:
+# language: en          # Sprache: de (Standard) oder en
 # grid_invert: true        # Vorzeichen des Netz-Sensors umdrehen
 # show_all_arrows: true    # Debug: alle Pfeile dauerhaft einblenden
 # footer: false        # Fußzeile (Autarkie/Erzeugte/Zeit) ausblenden
@@ -88,12 +95,22 @@ type: custom:pv-flow-card
 Zwei Wege, identisches Ergebnis:
 
 1. **Konfigurations-Dialog** (empfohlen): Card bearbeiten → im Dialog
-   Reiter „Optionen“, „Entitäten“ und „Beschriftungen“ pflegen. Leere
-   Felder/Defaults werden automatisch verworfen.
+   Reiter „Optionen“, „Entitäten“ und „Beschriftungen“ pflegen.
+   - **Entitäten-Felder** bieten eine Auswahlliste aller in HA vorhandenen
+     Entitäten (Autocomplete: tippen zum Filtern; angezeigt werden
+     Entity-ID und freundlicher Name).
+   - **Leere Felder** zeigen den jeweiligen Default nur als grauen
+     Platzhalter — es wird nichts in die Config geschrieben. Eingaben werden
+     beim Verlassen des Feldes (Tab/Wechsel), per Enter oder Klick außerhalb
+     des Dialogs übernommen; ein leeres Feld entfernt den Wert wieder aus
+     der Config.
 2. **YAML direkt** (unten). Ohne Angabe gilt die jeweils linke Spalte (Default).
+   Explizit gesetzte `labels:`-Werte überschreiben immer die
+   sprachabhängigen Defaults.
 
 ```yaml
 type: custom:pv-flow-card
+language: en                  # Optional: de (Standard) oder en
 grid_invert: true
 show_all_arrows: true
 footer: false
@@ -151,6 +168,12 @@ labels:
   footer_wr: "WR heute "               # Default: "Kostal heute "
   footer_bkw: "Balkon heute "        # Default: "Balkonkraftwerk heute "
 ```
+
+Die im Label-Block genannten Defaults gelten für `language: de` (Standard).
+Mit `language: en` greifen automatisch englische Defaults (z. B.
+`bkw_title: "Balcony PV"`, `house_sub: "Consumption (smoothed)"`,
+`footer_autarky: "Self-sufficiency today "`), solange kein eigenes Label
+gesetzt ist.
 
 ### Defaults (falls ohne `entities:`)
 

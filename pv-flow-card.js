@@ -1,6 +1,59 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261213a';
+const PVC_VERSION = '20261215a';
 window.pvFlowCardVersion = PVC_VERSION;
+
+// Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
+// Anzeigetexte der Card (Boxen, Pfeile, Batterie-, Netz- und Fusszeilen-Texte)
+// sowie Zahlen-/Zeitformatierung. Labels, die der Nutzer explizit setzt
+// (config `labels:`), haben immer Vorrang vor dem Sprach-Default.
+const PVC_I18N = {
+  de: {
+    night: 'Nacht',
+    noChannels: 'Keine Kanäle aktiv',
+    channelsOffline: 'Kanäle offline (WR aus)',
+    charging: 'Lädt',
+    discharging: 'Entlädt',
+    idle: 'Hält',
+    gridImport: 'Bezug',
+    gridExport: 'Einspeisung',
+    chargeSurplus: 'Laden ← Überschuss',
+    houseTitle: '🏠 Haus',
+    houseSub: 'Verbrauch (geglättet)',
+    bkwTitle: 'Balkonkraftwerk',
+    gridTitle: 'Netz (KSEM)',
+    batteryCapacity: '7,7 kWh',
+    pv1Sub: '6,15 kWp',
+    pv2Sub: '6,15 kWp',
+    footerAutarky: 'Autarkie heute ',
+    footerPv: 'PV gesamt ',
+    footerExport: 'Einspeisung heute ',
+    footerWr: 'Kostal heute ',
+    footerBkw: 'Balkonkraftwerk heute ',
+  },
+  en: {
+    night: 'Night',
+    noChannels: 'No channels active',
+    channelsOffline: 'Channels offline (inverter off)',
+    charging: 'Charging',
+    discharging: 'Discharging',
+    idle: 'Idle',
+    gridImport: 'Import',
+    gridExport: 'Export',
+    chargeSurplus: 'Charge ← Surplus',
+    houseTitle: '🏠 House',
+    houseSub: 'Consumption (smoothed)',
+    bkwTitle: 'Balcony PV',
+    gridTitle: 'Grid (KSEM)',
+    batteryCapacity: '7.7 kWh',
+    pv1Sub: '6.15 kWp',
+    pv2Sub: '6.15 kWp',
+    footerAutarky: 'Self-sufficiency today ',
+    footerPv: 'PV total ',
+    footerExport: 'Export today ',
+    footerWr: 'Kostal today ',
+    footerBkw: 'Balcony PV today ',
+  },
+};
 
 class PvFlowCard extends HTMLElement {
   setConfig(c) { this._c = c || {}; }
@@ -16,6 +69,10 @@ class PvFlowCard extends HTMLElement {
     if (!h || !h.states) { this._h = h; return; } // Guard: HA kann hass=null liefern
     this._h = h;
     const cfg = this._c;
+    // Sprache (cfg.language: 'de' = Standard, 'en'): Texte + Zahlenformat
+    const langEn = cfg.language === 'en';
+    const T = langEn ? PVC_I18N.en : PVC_I18N.de;
+    const dec = (v, d) => v.toFixed(d).replace('.', langEn ? '.' : ',');
     const n = (id) => { const e = h.states[id]; const v = e ? parseFloat(e.state) : NaN; return isNaN(v) ? 0 : v; };
     const ok = (id) => { const e = h.states[id]; return !!e && e.state !== 'unavailable' && e.state !== 'unknown'; };
     // Konfigurierbarkeit: entities/labels aus der Card-Konfiguration, Fallback = Default-Entitaet
@@ -71,7 +128,7 @@ class PvFlowCard extends HTMLElement {
     const house = n(eid('house'));
     const autarky = n(eid('autarky_day'));
     const pvDc = dcOst + dcWest + n(eid('bkw_dc'));
-    const f = (v) => Math.round(v).toLocaleString('de-DE');
+    const f = (v) => Math.round(v).toLocaleString(langEn ? 'en-US' : 'de-DE');
     const charging = battP < -20;
     const discharging = battP > 20;
     const exporting = grid < -15;
@@ -152,7 +209,7 @@ class PvFlowCard extends HTMLElement {
       svg += '<path d="M' + (mx - 16) + ' ' + (my - 4) + ' q3 3 6 0" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round"/>';
       svg += '<path d="M' + (mx - 8) + ' ' + (my - 4) + ' q3 3 6 0" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round"/>';
       svg += '<path d="M' + (mx - 13) + ' ' + (my + 5) + ' q5 4 10 0" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round"/>';
-      svg += '<text x="' + mx + '" y="' + (my + 36) + '" text-anchor="middle" font-size="11" style="fill:' + sec + '">Nacht</text>';
+      svg += '<text x="' + mx + '" y="' + (my + 36) + '" text-anchor="middle" font-size="11" style="fill:' + sec + '">' + T.night + '</text>';
     } else {
       // Neue Sonne (Kawaii-Gesicht inkl. Strahlen) als Bild, doppelte Groesse (r~36).
       // Bei aktiver PV dreht sie langsam; Rotation laeuft per requestAnimationFrame (_startSpin),
@@ -221,10 +278,10 @@ class PvFlowCard extends HTMLElement {
     if (charging || allFlows) flows += flow('c', 321, 276, 321, 334, CHG, charging ? -battP : 35);
     if (discharging || allFlows) flows += flow('d', 345, 334, 345, 276, DIS, discharging ? battP : 35);
 
-    if (ostOn) svg += box(90, 98, 140, 60, lbl(160, 118, sl('pv1_title', 'PV 1'), 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, sl('pv1_sub', '6,15 kWp'), 10, sec));
+    if (ostOn) svg += box(90, 98, 140, 60, lbl(160, 118, sl('pv1_title', 'PV 1'), 13, sec) + lbl(160, 140, f(dcOst) + ' W', 17, '', 700) + lbl(160, 153, sl('pv1_sub', T.pv1Sub), 10, sec));
     // PV-2-Box in der Mitte (PV2/PV3 getauscht wie im Kodi-Addon v2.1.8):
     // gleicher Stil wie PV 1 (Titel, DC-Wert groß, kWp-Unterschrift) — kein eigener AC-Wert
-    if (westOn) svg += box(266, 98, 136, 60, lbl(334, 118, sl('pv2_title', 'PV 2'), 13, sec) + lbl(334, 140, f(dcWest) + ' W', 17, '', 700) + lbl(334, 153, sl('pv2_sub', '6,15 kWp'), 10, sec));
+    if (westOn) svg += box(266, 98, 136, 60, lbl(334, 118, sl('pv2_title', 'PV 2'), 13, sec) + lbl(334, 140, f(dcWest) + ' W', 17, '', 700) + lbl(334, 153, sl('pv2_sub', T.pv2Sub), 10, sec));
     // Optionaler 4. String: unten links vom WR, gleicher Stil wie wr3 (Titel, DC-Wert, kWp)
     if (wr4On) {
       const wr4Sub = sl('wr4_sub', '');
@@ -247,9 +304,9 @@ class PvFlowCard extends HTMLElement {
         chLines.push(chActive.slice(i, i + 2).map((c) => 'CH' + c[0].replace('bkw_ch', '') + ' ' + f(c[1])).join(' · '));
       }
     } else {
-      chLines.push(odOnline ? 'Keine Kanäle aktiv' : 'Kanäle offline (WR aus)');
+      chLines.push(odOnline ? T.noChannels : T.channelsOffline);
     }
-    let bkwBox = lbl(777, 106, sl('bkw_title', 'Balkonkraftwerk'), 11, sec, 600) + lbl(777, 122, sl('bkw_sub', 'OpenDTU (Hoymiles)'), 10, sec) + lbl(777, 142, f(bkw) + ' W AC', 15, '', 700);
+    let bkwBox = lbl(777, 106, sl('bkw_title', T.bkwTitle), 11, sec, 600) + lbl(777, 122, sl('bkw_sub', 'OpenDTU (Hoymiles)'), 10, sec) + lbl(777, 142, f(bkw) + ' W AC', 15, '', 700);
     let chY = 157;
     chLines.forEach((ln) => { bkwBox += lbl(777, chY, ln, 8.5, sec); chY += 11; });
     bkwBox += lbl(777, chY + 3, sl('bkw_wp', '3× 430 Wp'), 9, sec);
@@ -257,7 +314,7 @@ class PvFlowCard extends HTMLElement {
     svg += box(690, 90, 175, bkwH, bkwBox);
     // Kostal WR mittig unter der PV-2-Box (Mitte x=334)
     svg += box(258, 212, 152, 64, lbl(334, 231, sl('wr_title', 'Kostal WR'), 13, sec) + lbl(334, 252, f(kAc) + ' W AC', 16, '', 700) + lbl(334, 268, 'DC ' + f(dcOst + dcWest) + ' W', 10, sec));
-    svg += box(540, 206, 160, 80, lbl(620, 226, sl('house_title', '🏠 Haus'), 13, sec) + lbl(620, 250, f(house) + ' W', 17, '', 700) + lbl(620, 268, sl('house_sub', 'Verbrauch (geglättet)'), 10, sec));
+    svg += box(540, 206, 160, 80, lbl(620, 226, sl('house_title', T.houseTitle), 13, sec) + lbl(620, 250, f(house) + ' W', 17, '', 700) + lbl(620, 268, sl('house_sub', T.houseSub), 10, sec));
 
     // Batterie mittig unter dem Kostal WR (x-Mitte 334, wie die WR-Box)
     const bh = 94 * soc / 100;
@@ -270,34 +327,34 @@ class PvFlowCard extends HTMLElement {
     const lblO = (x, y, t, size, fill, weight) => '<text class="pvc-out" x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + ((size || 12) * 1.35) + '"' + (weight ? ' font-weight="' + weight + '"' : '') + ' style="fill:' + (fill || 'var(--primary-text-color)') + '">' + t + '</text>';
     svg += lblO(333, 400, Math.round(soc) + ' %', 19, '', 700);
     svg += lblO(333, 418, (charging ? '+' : discharging ? '−' : '') + f(Math.abs(battP)) + ' W', 12, '', 600);
-    svg += lblO(333, 434, charging ? 'Lädt' : discharging ? 'Entlädt' : 'Hält', 10, charging ? CHG : discharging ? DIS : '#ffffff', 600);
-    svg += lblO(333, 468, sl('battery_label', 'HVS') + ' · ' + kwh.toFixed(1).replace('.', ',') + ' kWh / ' + sl('battery_capacity', '7,7 kWh'), 11, '', 600);
+    svg += lblO(333, 434, charging ? T.charging : discharging ? T.discharging : T.idle, 10, charging ? CHG : discharging ? DIS : '#ffffff', 600);
+    svg += lblO(333, 468, sl('battery_label', 'HVS') + ' · ' + dec(kwh, 1) + ' kWh / ' + sl('battery_capacity', T.batteryCapacity), 11, '', 600);
 
-    const gdir = importing ? ['Bezug', IMP] : exporting ? ['Einspeisung', EXP] : ['—', sec];
-    svg += box(650, 344, 190, 106, lbl(745, 364, sl('grid_title', 'Netz (KSEM)'), 12, sec) + lbl(745, 386, f(Math.abs(grid)) + ' W', 16, '', 700) + lbl(745, 402, gdir[0], 11, gdir[1], 600) + lbl(745, 428, 'L1 ' + Math.round(vA) + ' · L2 ' + Math.round(vB) + ' · L3 ' + Math.round(vC) + ' V · ' + hz.toFixed(2).replace('.', ',') + ' Hz', 8, sec));
+    const gdir = importing ? [T.gridImport, IMP] : exporting ? [T.gridExport, EXP] : ['—', sec];
+    svg += box(650, 344, 190, 106, lbl(745, 364, sl('grid_title', T.gridTitle), 12, sec) + lbl(745, 386, f(Math.abs(grid)) + ' W', 16, '', 700) + lbl(745, 402, gdir[0], 11, gdir[1], 600) + lbl(745, 428, 'L1 ' + Math.round(vA) + ' · L2 ' + Math.round(vB) + ' · L3 ' + Math.round(vC) + ' V · ' + dec(hz, 2) + ' Hz', 8, sec));
     // Alle Pfeile (auch bedingte)obersten Layer — NACH allen Karten gezeichnet
     svg += flows;
     // Label-Positionen an die neuen Pfeil-Endpunkte anpassen
     if ((exporting || allFlows) && kEx > 5 && (kOn || allFlows)) {
       let ang = Math.atan2(358 - 262, 648 - 410) * 180 / Math.PI;
       if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
-      svg += '<text x="' + ((410 + 648) / 2).toFixed(0) + '" y="' + ((262 + 358) / 2 - 10).toFixed(0) + '" text-anchor="middle" font-size="13.5" font-weight="600" transform="rotate(' + ang.toFixed(1) + ' ' + ((410 + 648) / 2).toFixed(0) + ' ' + ((262 + 358) / 2 - 10).toFixed(0) + ')" style="fill:' + EXP + '">Einspeisung</text>';
+      svg += '<text x="' + ((410 + 648) / 2).toFixed(0) + '" y="' + ((262 + 358) / 2 - 10).toFixed(0) + '" text-anchor="middle" font-size="13.5" font-weight="600" transform="rotate(' + ang.toFixed(1) + ' ' + ((410 + 648) / 2).toFixed(0) + ' ' + ((262 + 358) / 2 - 10).toFixed(0) + ')" style="fill:' + EXP + '">' + T.gridExport + '</text>';
     }
     if ((exporting || allFlows) && fEx > 5 && (fOn || allFlows)) {
       const ang = Math.atan2(344 - 184, 756 - 795) * 180 / Math.PI;
-      svg += '<text x="' + ((795 + 756) / 2 + 14).toFixed(0) + '" y="' + ((184 + 344) / 2).toFixed(0) + '" text-anchor="middle" font-size="13.5" font-weight="600" transform="rotate(' + ang.toFixed(1) + ' ' + ((795 + 756) / 2 + 14).toFixed(0) + ' ' + ((184 + 344) / 2).toFixed(0) + ')" style="fill:' + EXP + '">Einspeisung</text>';
+      svg += '<text x="' + ((795 + 756) / 2 + 14).toFixed(0) + '" y="' + ((184 + 344) / 2).toFixed(0) + '" text-anchor="middle" font-size="13.5" font-weight="600" transform="rotate(' + ang.toFixed(1) + ' ' + ((795 + 756) / 2 + 14).toFixed(0) + ' ' + ((184 + 344) / 2).toFixed(0) + ')" style="fill:' + EXP + '">' + T.gridExport + '</text>';
     }
     if (surplusToBatt || allFlows) {
       let ang = Math.atan2(spY2 - spY1, spX2 - spX1) * 180 / Math.PI;
       if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
       const mx = (spX1 + spX2) / 2, my = (spY1 + spY2) / 2 - 10;
-      svg += '<text x="' + mx.toFixed(0) + '" y="' + my.toFixed(0) + '" text-anchor="middle" font-size="13.5" font-weight="600" transform="rotate(' + ang.toFixed(1) + ' ' + mx.toFixed(0) + ' ' + my.toFixed(0) + ')" style="fill:' + AC + '">Laden ← Überschuss</text>';
+      svg += '<text x="' + mx.toFixed(0) + '" y="' + my.toFixed(0) + '" text-anchor="middle" font-size="13.5" font-weight="600" transform="rotate(' + ang.toFixed(1) + ' ' + mx.toFixed(0) + ' ' + my.toFixed(0) + ')" style="fill:' + AC + '">' + T.chargeSurplus + '</text>';
     }
 
-    const kwhFmt = (v) => v.toFixed(1).replace('.', ',') + ' kWh';
+    const kwhFmt = (v) => dec(v, 1) + ' kWh';
     if (cfg.footer !== false) {
-      svg += lbl(450, 498, sl('footer_autarky', 'Autarkie heute ') + Math.round(autarky) + ' %   ·   ' + sl('footer_pv', 'PV gesamt ') + f(pvDc) + ' W   ·   ' + sl('footer_export', 'Einspeisung heute ') + kwhFmt(expDay), 12, sec);
-      svg += lbl(450, 516, sl('footer_wr', 'Kostal heute ') + kwhFmt(kDay) + '   ·   ' + sl('footer_bkw', 'Balkonkraftwerk heute ') + kwhFmt(fDay) + '   ·   ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), 12, sec);
+      svg += lbl(450, 498, sl('footer_autarky', T.footerAutarky) + Math.round(autarky) + ' %   ·   ' + sl('footer_pv', T.footerPv) + f(pvDc) + ' W   ·   ' + sl('footer_export', T.footerExport) + kwhFmt(expDay), 12, sec);
+      svg += lbl(450, 516, sl('footer_wr', T.footerWr) + kwhFmt(kDay) + '   ·   ' + sl('footer_bkw', T.footerBkw) + kwhFmt(fDay) + '   ·   ' + new Date().toLocaleTimeString(langEn ? 'en-GB' : 'de-DE', { hour: '2-digit', minute: '2-digit' }), 12, sec);
     }
 
     this.style.display = 'block';
@@ -393,6 +450,12 @@ class PvFlowCard extends HTMLElement {
 }
 
 class PvFlowCardEditor extends HTMLElement {
+  // HA setzt dem Editor-Element das hass-Objekt (hui-element-editor). Daraus
+  // wird die Entitaets-Auswahlliste (datalist) fuer die Entitaets-Felder gebaut.
+  set hass(h) {
+    this._hass = h;
+    this._refreshEntityList();
+  }
   _ecVal(cfg, path, dflt) {
     let o = cfg;
     for (const p of path) { if (!o || typeof o !== 'object') return dflt; o = o[p]; }
@@ -519,19 +582,24 @@ class PvFlowCardEditor extends HTMLElement {
   }
 
   // Aktualisiert nach setConfig-Echo nur die Felder, deren Wert sich zurueckgemeldet
-  // hat. Aktive Eingaben (document.activeElement) werden uebersprungen, damit die
-  // laufende Eingabe nicht ueberschrieben wird. Keine DOM-Struktur-Aenderung =>
-  // Fokus bleibt im aktuellen Feld.
+  // hat. Aktive Eingaben (document.activeElement) und Felder mit ungespeicherter
+  // Aenderung (Draft) werden uebersprungen, damit die laufende Eingabe nicht
+  // ueberschrieben wird. Felder zeigen nur den GESPEICHERTEN Wert; ist keiner
+  // gespeichert, bleiben sie leer (der Default steht grau als Placeholder da).
+  // Keine DOM-Struktur-Aenderung => Fokus bleibt im aktuellen Feld.
   _syncValues() {
     const cfg = this._config || {};
     const idx = this._defIndex();
     for (const inp of this.querySelectorAll('input[data-kind][data-key]')) {
       if (inp === document.activeElement) continue;
+      if (this._draft && this._draft.has(inp)) continue; // ungespeicherte Eingabe
       const kind = inp.getAttribute('data-kind');
       const key = inp.getAttribute('data-key');
       const meta = idx[key];
       if (!meta || meta.kind !== kind) continue;
-      const want = this._ecVal(cfg, [kind, key], meta.dflt);
+      const stored = cfg[kind] ? cfg[kind][key] : undefined;
+      const has = stored !== undefined && stored !== null && stored !== '';
+      const want = has ? String(stored) : '';
       if (inp.value !== want) inp.value = want;
     }
     // Checkboxen mitfuehren (grid_invert / show_all_arrows / footer)
@@ -544,6 +612,12 @@ class PvFlowCardEditor extends HTMLElement {
       const opt = cb.getAttribute('data-opt');
       if (opt in boxes && cb.checked !== boxes[opt]) cb.checked = boxes[opt];
     }
+    // Sprach-Dropdown mitfuehren
+    const sel = this.querySelector('select[data-opt="language"]');
+    if (sel) {
+      const want = cfg.language === 'en' ? 'en' : 'de';
+      if (sel.value !== want) sel.value = want;
+    }
   }
 
   connectedCallback() {
@@ -553,6 +627,29 @@ class PvFlowCardEditor extends HTMLElement {
       this._render();
       this._rendered = true;
     }
+  }
+
+  // Entitaets-Auswahlliste aus den in HA vorhandenen Entitaeten bauen. Laeuft
+  // bei jeder hass-Aenderung, baut aber nur neu, wenn sich die Anzahl der
+  // Entitaeten geaendert hat oder die Liste (noch) nicht gefuellt ist - der
+  // Dialog ist transient, keine Dauerlast. Tippen im Feld filtert nativ.
+  _refreshEntityList() {
+    const dl = this.querySelector('datalist#pvc-entity-list');
+    if (!dl) return;
+    const states = (this._hass && this._hass.states) || null;
+    if (!states) return;
+    const ids = Object.keys(states);
+    if (this._entListCount === ids.length && dl.childNodes.length > 0) return;
+    this._entListCount = ids.length;
+    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    ids.sort();
+    let html = '';
+    for (const id of ids) {
+      const st = states[id];
+      const fn = st && st.attributes ? st.attributes.friendly_name : null;
+      html += '<option value="' + esc(id) + '">' + (fn ? esc(fn) : '') + '</option>';
+    }
+    dl.innerHTML = html;
   }
 
   _fire() {
@@ -569,12 +666,16 @@ class PvFlowCardEditor extends HTMLElement {
     const cfg = this._config || {};
     const defs = this._defs();
     const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const row = (kind, d, val) => {
-      const path = [kind, d.key];
+    const row = (kind, d, val, withList) => {
+      // Feld zeigt nur den GESPEICHERTEN Wert; der Default steht grau als
+      // Platzhalter daneben. Leeres Feld => Card nutzt den Default (bzw. den
+      // Sprach-Default). Unveraendert bleiben heisst: nichts in die Config schreiben.
+      // Entitaets-Felder (withList) bekommen zusaetzlich die datalist-Auswahl
+      // der in HA vorhandenen Entitaeten (Autocomplete beim Tippen).
       const ph = d.dflt || d.hint || '';
       return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0">' +
         '<label style="flex:0 0 150px;font-size:13px;color:var(--secondary-text-color)">' + esc(d.label) + '</label>' +
-        '<input type="text" data-kind="' + kind + '" data-key="' + d.key + '" data-dflt="' + esc(d.dflt) + '" value="' + esc(val) + '" placeholder="' + esc(ph) + '" style="flex:1;padding:6px 8px;border:1px solid var(--divider-color);border-radius:6px;background:var(--card-background-color);color:var(--primary-text-color)">' +
+        '<input type="text"' + (withList ? ' list="pvc-entity-list"' : '') + ' data-kind="' + kind + '" data-key="' + d.key + '" data-dflt="' + esc(d.dflt) + '" value="' + esc(val) + '" placeholder="' + esc(ph) + '" style="flex:1;padding:6px 8px;border:1px solid var(--divider-color);border-radius:6px;background:var(--card-background-color);color:var(--primary-text-color)">' +
         '</div>';
     };
     const section = (title, inner) => '<div style="margin:10px 0"><div style="font-weight:600;font-size:14px;margin:6px 0;border-bottom:1px solid var(--divider-color);padding-bottom:4px">' + title + '</div>' + inner + '</div>';
@@ -582,6 +683,11 @@ class PvFlowCardEditor extends HTMLElement {
     let html = '<div style="padding:12px">';
     // Optionen
     html += section('Optionen',
+      '<label style="display:flex;align-items:center;gap:8px;margin:4px 0">Sprache' +
+        '<select data-opt="language" style="padding:6px 8px;border:1px solid var(--divider-color);border-radius:6px;background:var(--card-background-color);color:var(--primary-text-color)">' +
+        '<option value="de"' + (cfg.language === 'en' ? '' : ' selected') + '>Deutsch (Standard)</option>' +
+        '<option value="en"' + (cfg.language === 'en' ? ' selected' : '') + '>English</option>' +
+        '</select></label>' +
       '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="grid_invert"' + (cfg.grid_invert === true ? ' checked' : '') + '> Netz-Vorzeichen umdrehen (grid_invert)</label>' +
       '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="show_all_arrows"' + (cfg.show_all_arrows === true ? ' checked' : '') + '> Alle Pfeile dauerhaft einblenden (Debug)</label>' +
       '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="footer"' + (cfg.footer !== false ? ' checked' : '') + '> Fußzeile anzeigen</label>'
@@ -590,23 +696,37 @@ class PvFlowCardEditor extends HTMLElement {
     let entHtml = '';
     for (const g of defs.entities) {
       let inner = '';
-      for (const d of g.items) inner += row('entities', d, this._ecVal(cfg, ['entities', d.key], d.dflt));
+      for (const d of g.items) inner += row('entities', d, (cfg.entities && cfg.entities[d.key]) || '', true);
       entHtml += section(g.cat, inner);
     }
     html += section('Entitäten', entHtml);
     let lblHtml = '';
     for (const g of defs.labels) {
       let inner = '';
-      for (const d of g.items) inner += row('labels', d, this._ecVal(cfg, ['labels', d.key], d.dflt));
+      for (const d of g.items) inner += row('labels', d, (cfg.labels && cfg.labels[d.key]) || '');
       lblHtml += section(g.cat, inner);
     }
     html += section('Beschriftungen', lblHtml);
+    html += '<datalist id="pvc-entity-list"></datalist>';
     html += '</div>';
     this.innerHTML = html;
+    // Entitaets-Auswahlliste (falls hass schon da ist) Fuellen; Count zuruecksetzen,
+    // damit die (neue, leere) Liste auf jeden Fall befuellt wird.
+    this._entListCount = -1;
+    this._refreshEntityList();
 
-    // Event-Delegation: aendert -> Config updaten (Entitäten/Labels nur wenn != Default)
+    // Event-Delegation. Checkboxen/Sprach-Select wirken sofort; Textfelder
+    // zuerst nur als Draft im Feld (gespeicherter Wert bleibt erhalten, Default
+    // steht grau als Placeholder). Uebernommen wird per Feldwechsel (blur/change),
+    // Enter oder Klick ausserhalb des Editors (z.B. Speichern). So landet beim
+    // Speichern keine halbfertige Eingabe in der Config.
     this.oninput = (e) => {
       const t = e.target;
+      if (t.tagName === 'SELECT' && t.getAttribute('data-opt') === 'language') {
+        if (t.value === 'en') this._ecSet(this._config, ['language'], 'en'); else this._ecDel(this._config, ['language']);
+        this._fire();
+        return;
+      }
       if (t.tagName !== 'INPUT') return;
       if (t.type === 'checkbox') {
         const opt = t.getAttribute('data-opt');
@@ -616,15 +736,51 @@ class PvFlowCardEditor extends HTMLElement {
         this._fire();
         return;
       }
-      const kind = t.getAttribute('data-kind');
-      const key = t.getAttribute('data-key');
-      const dflt = t.getAttribute('data-dflt');
-      const v = t.value;
-      if (!kind || !key) return;
-      if (v === dflt || v === '') this._ecDel(this._config, [kind, key]);
-      else this._ecSet(this._config, [kind, key], v);
-      this._fire();
+      if (t.type === 'text') {
+        if (!this._draft) this._draft = new Set();
+        this._draft.add(t);
+      }
     };
+    // change (Feldwechsel) und Enter uebernehmen den Text aus dem Feld
+    this.onchange = (e) => {
+      const t = e.target;
+      if (t.tagName === 'INPUT' && t.type === 'text') this._commitText(t);
+    };
+    this.onkeydown = (e) => {
+      if (e.key !== 'Enter') return;
+      const t = e.target;
+      if (t.tagName !== 'INPUT' || t.type !== 'text') return;
+      e.preventDefault();
+      this._commitText(t);
+    };
+    // Sicherheitsnetz fuer Browser, die Buttons beim Klick nicht fokussieren
+    // (dann gibt es kein blur/change): Ein Klick ausserhalb des Editors nimmt
+    // offene Eingaben mit ueber, damit der Speichern-Button sie nicht verliert.
+    this._outsideCommit = (e) => {
+      if (!this._draft || this._draft.size === 0) return;
+      if (this.contains(e.target)) return;
+      for (const t of Array.from(this._draft)) this._commitText(t);
+    };
+    document.addEventListener('pointerdown', this._outsideCommit, true);
+  }
+
+  // Schreibt den Wert eines Draft-Felds in die Config (leer => Loeschen) und
+  // meldet sie. Mehrfachaufrufe (z.B. Enter + anschliessendes blur) sind
+  // wirkungslos, da das Feld nach dem Uebernehmen nicht mehr im Draft ist.
+  _commitText(t) {
+    if (!this._draft || !this._draft.has(t)) return;
+    this._draft.delete(t);
+    const kind = t.getAttribute('data-kind');
+    const key = t.getAttribute('data-key');
+    if (!kind || !key) return;
+    const v = t.value;
+    if (v === '') this._ecDel(this._config, [kind, key]);
+    else this._ecSet(this._config, [kind, key], v);
+    this._fire();
+  }
+
+  disconnectedCallback() {
+    if (this._outsideCommit) document.removeEventListener('pointerdown', this._outsideCommit, true);
   }
 }
 if (!customElements.get('pv-flow-card')) customElements.define('pv-flow-card', PvFlowCard);
