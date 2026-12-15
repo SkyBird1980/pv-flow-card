@@ -67,9 +67,14 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    (Fußzeile aus), `language` (Textsprache `de` (Standard) oder `en`),
    `aspect` (Seitenverhältnis) und `max_width` (Breite px).
    Entitäten-Felder im Editor bekommen zusaetzlich eine **Autocomplete-
-   Auswahlliste** aller in HA vorhandenen Entitaeten (`set hass(h)`-Setter im
-   Editor baut `<datalist id="pvc-entity-list">` aus `hass.states`; die
-   Inputs tragen `list="pvc-entity-list"`). Label-Felder bleiben frei.
+   Auswahlliste**, gefiltert pro Feld (`set hass(h)`-Setter im Editor baut
+   pro Feld eine eigene `<datalist id="pvc-ent-<key>">` aus `hass.states`;
+   die Inputs tragen `list="pvc-ent-<key>"`). Filtermassgeblich sind die
+   pro Feld in `_defs()` hinterlegten `units` (erlaubte
+   `unit_of_measurement`, z. B. Leistungsfelder nur W/kW) bzw. `domain`
+   (z. B. `sun` fuer das Sonnenfeld). Neue Entitäten-Felder brauchen daher
+   `units`/`domain` in `_ent(...)`, sonst bleibt die Liste unbfiltert.
+   Label-Felder bleiben frei.
    **Jede neue Option muss BOTH places erscheinen:** im Card-Code (Config-
    Auswertung) UND im Editor (`PvFlowCardEditor` — Checkboxen via `data-opt`,
    Selects via `data-opt`, Felder via `_defs()`/`row()`), sonst fehlt sie im

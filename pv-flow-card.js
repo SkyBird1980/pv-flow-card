@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261215a';
+const PVC_VERSION = '20261215b';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -474,48 +474,52 @@ class PvFlowCardEditor extends HTMLElement {
     for (let i = 0; i < path.length - 1; i++) { if (!o[path[i]]) return; o = o[path[i]]; }
     delete o[path[path.length - 1]];
   }
-  _ent(key, label, dflt, hint) { return { key, label, dflt, hint: hint || '' }; }
+  _ent(key, label, dflt, hint, units, domain) { return { key, label, dflt, hint: hint || '', units: units || null, domain: domain || null }; }
   _lbl(key, label, dflt, hint) { return { key, label, dflt, hint: hint || '' }; }
   // Entitäten/Labels sind nach Wechselrichter/Anlage gruppiert (Kategorie-Keys
   // matching die render-Kategorien). Neue Keys hier eintragen (PROMPT-Regel 6).
+  // Bei Entitäten-Feldern steuern `units` (erlaubte unit_of_measurement) bzw.
+  // `domain` die gefilterte Auswahlliste im Editor (siehe _refreshEntityList).
   _defs() {
+    const W = ['W', 'kW'];            // Leistung (AC/DC)
+    const E = ['kWh', 'Wh'];          // Tages-/Energiezähler
     return {
       entities: [
         { cat: 'Kostal WR', items: [
-          this._ent('pv_dc1', 'PV 1 (DC, optional)', '', 'sensor.dein_erster_string'),
-          this._ent('pv_dc2', 'PV 2 (DC, optional)', '', 'sensor.dein_zweiter_string'),
-          this._ent('wr_dc3', 'PV 3 (DC, optional)', '', 'sensor.dein_dritter_string'),
-          this._ent('wr_dc4', 'PV 4 (DC, optional)', '', 'sensor.dein_vierter_string'),
-          this._ent('wr_ac', 'WR AC', 'sensor.wechselrichter_ac_power'),
-          this._ent('battery_power', 'Batterie Leistung', 'sensor.wechselrichter_battery_power'),
-          this._ent('battery_soc', 'Batterie SoC', 'sensor.wechselrichter_battery_soc'),
-          this._ent('battery_kwh', 'Batterie Kapazität', 'number.batterie_kapazitat_aktuell'),
-          this._ent('autarky_day', 'Autarkie heute', 'sensor.wechselrichter_autarky_day'),
-          this._ent('kostal_day', 'WR Ertrag Tag 1', 'sensor.wechselrichter_energy_pv1_day'),
-          this._ent('kostal_day2', 'WR Ertrag Tag 2', 'sensor.wechselrichter_energy_pv2_day'),
-          this._ent('wr_dc3_day', 'PV 3 Ertrag Tag (optional)', '', 'sensor.dein_dritter_string_tag'),
-          this._ent('wr_dc4_day', 'PV 4 Ertrag Tag (optional)', '', 'sensor.dein_vierter_string_tag'),
+          this._ent('pv_dc1', 'PV 1 (DC, optional)', '', 'sensor.dein_erster_string', W),
+          this._ent('pv_dc2', 'PV 2 (DC, optional)', '', 'sensor.dein_zweiter_string', W),
+          this._ent('wr_dc3', 'PV 3 (DC, optional)', '', 'sensor.dein_dritter_string', W),
+          this._ent('wr_dc4', 'PV 4 (DC, optional)', '', 'sensor.dein_vierter_string', W),
+          this._ent('wr_ac', 'WR AC', 'sensor.wechselrichter_ac_power', '', W),
+          this._ent('battery_power', 'Batterie Leistung', 'sensor.wechselrichter_battery_power', '', W),
+          this._ent('battery_soc', 'Batterie SoC', 'sensor.wechselrichter_battery_soc', '', ['%']),
+          this._ent('battery_kwh', 'Batterie Kapazität', 'number.batterie_kapazitat_aktuell', '', ['kWh']),
+          this._ent('autarky_day', 'Autarkie heute', 'sensor.wechselrichter_autarky_day', '', ['%']),
+          this._ent('kostal_day', 'WR Ertrag Tag 1', 'sensor.wechselrichter_energy_pv1_day', '', E),
+          this._ent('kostal_day2', 'WR Ertrag Tag 2', 'sensor.wechselrichter_energy_pv2_day', '', E),
+          this._ent('wr_dc3_day', 'PV 3 Ertrag Tag (optional)', '', 'sensor.dein_dritter_string_tag', E),
+          this._ent('wr_dc4_day', 'PV 4 Ertrag Tag (optional)', '', 'sensor.dein_vierter_string_tag', E),
         ] },
         { cat: 'Balkonkraftwerk (OpenDTU)', items: [
-          this._ent('bkw_ac', 'BKW AC', 'sensor.opendtu_ac_power'),
-          this._ent('bkw_ch1', 'BKW CH1', 'sensor.bkw_ch1_power'),
-          this._ent('bkw_ch2', 'BKW CH2', 'sensor.bkw_ch2_power'),
-          this._ent('bkw_ch3', 'BKW CH3', 'sensor.bkw_ch3_power'),
-          this._ent('bkw_ch4', 'BKW CH4', 'sensor.bkw_ch4_power'),
-          this._ent('bkw_dc', 'BKW DC', 'sensor.opendtu_dc_power'),
-          this._ent('bkw_day', 'BKW Ertrag Tag', 'sensor.opendtu_yield_day'),
+          this._ent('bkw_ac', 'BKW AC', 'sensor.opendtu_ac_power', '', W),
+          this._ent('bkw_ch1', 'BKW CH1', 'sensor.bkw_ch1_power', '', W),
+          this._ent('bkw_ch2', 'BKW CH2', 'sensor.bkw_ch2_power', '', W),
+          this._ent('bkw_ch3', 'BKW CH3', 'sensor.bkw_ch3_power', '', W),
+          this._ent('bkw_ch4', 'BKW CH4', 'sensor.bkw_ch4_power', '', W),
+          this._ent('bkw_dc', 'BKW DC', 'sensor.opendtu_dc_power', '', W),
+          this._ent('bkw_day', 'BKW Ertrag Tag', 'sensor.opendtu_yield_day', '', E),
         ] },
         { cat: 'Netz', items: [
-          this._ent('grid', 'Netz', 'sensor.ksem_ac_meter_watts'),
-          this._ent('grid_hz', 'Netz Hz', 'sensor.ksem_ac_meter_hz'),
-          this._ent('grid_v_a', 'Netz L1', 'sensor.ksem_ac_meter_phase_voltage_an'),
-          this._ent('grid_v_b', 'Netz L2', 'sensor.ksem_ac_meter_phase_voltage_bn'),
-          this._ent('grid_v_c', 'Netz L3', 'sensor.ksem_ac_meter_phase_voltage_cn'),
-          this._ent('export_day', 'Einspeisung Tag', 'sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag'),
+          this._ent('grid', 'Netz', 'sensor.ksem_ac_meter_watts', '', W),
+          this._ent('grid_hz', 'Netz Hz', 'sensor.ksem_ac_meter_hz', '', ['Hz']),
+          this._ent('grid_v_a', 'Netz L1', 'sensor.ksem_ac_meter_phase_voltage_an', '', ['V']),
+          this._ent('grid_v_b', 'Netz L2', 'sensor.ksem_ac_meter_phase_voltage_bn', '', ['V']),
+          this._ent('grid_v_c', 'Netz L3', 'sensor.ksem_ac_meter_phase_voltage_cn', '', ['V']),
+          this._ent('export_day', 'Einspeisung Tag', 'sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag', '', E),
         ] },
         { cat: 'Haus & Sonne', items: [
-          this._ent('house', 'Haus', 'sensor.hausenergie_geglattet'),
-          this._ent('sun', 'Sonne', 'sun.sun'),
+          this._ent('house', 'Haus', 'sensor.hausenergie_geglattet', '', W),
+          this._ent('sun', 'Sonne', 'sun.sun', '', null, 'sun'),
         ] },
       ],
       labels: [
@@ -629,27 +633,41 @@ class PvFlowCardEditor extends HTMLElement {
     }
   }
 
-  // Entitaets-Auswahlliste aus den in HA vorhandenen Entitaeten bauen. Laeuft
-  // bei jeder hass-Aenderung, baut aber nur neu, wenn sich die Anzahl der
-  // Entitaeten geaendert hat oder die Liste (noch) nicht gefuellt ist - der
+  // Entitaets-Auswahllisten aus den in HA vorhandenen Entitaeten bauen. Pro
+  // Feld gibt es eine eigene datalist (pvc-ent-<key>), gefiltert nach den im
+  // Def hinterlegten Moeglichkeiten: `units` = erlaubte unit_of_measurement
+  // (z.B. Leistungsfelder nur W/kW), `domain` = nur Entitaeten dieser Domain
+  // (z.B. sun.* fuer das Sonnenfeld). Laeuft bei jeder hass-Aenderung, baut
+  // aber nur neu, wenn sich die Anzahl der Entitaeten geaendert hat - der
   // Dialog ist transient, keine Dauerlast. Tippen im Feld filtert nativ.
   _refreshEntityList() {
-    const dl = this.querySelector('datalist#pvc-entity-list');
-    if (!dl) return;
     const states = (this._hass && this._hass.states) || null;
     if (!states) return;
     const ids = Object.keys(states);
-    if (this._entListCount === ids.length && dl.childNodes.length > 0) return;
+    if (this._entListCount === ids.length) return;
     this._entListCount = ids.length;
     const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     ids.sort();
-    let html = '';
-    for (const id of ids) {
-      const st = states[id];
-      const fn = st && st.attributes ? st.attributes.friendly_name : null;
-      html += '<option value="' + esc(id) + '">' + (fn ? esc(fn) : '') + '</option>';
+    const defs = this._defs();
+    for (const g of defs.entities) {
+      for (const d of g.items) {
+        const dl = this.querySelector('datalist#pvc-ent-' + d.key);
+        if (!dl) continue;
+        let html = '';
+        for (const id of ids) {
+          const st = states[id];
+          if (d.domain) {
+            if (id.indexOf(d.domain + '.') !== 0) continue;
+          } else if (d.units) {
+            const u = st && st.attributes ? st.attributes.unit_of_measurement : null;
+            if (!u || d.units.indexOf(u) === -1) continue;
+          }
+          const fn = st && st.attributes ? st.attributes.friendly_name : null;
+          html += '<option value="' + esc(id) + '">' + (fn ? esc(fn) : '') + '</option>';
+        }
+        dl.innerHTML = html;
+      }
     }
-    dl.innerHTML = html;
   }
 
   _fire() {
@@ -670,12 +688,15 @@ class PvFlowCardEditor extends HTMLElement {
       // Feld zeigt nur den GESPEICHERTEN Wert; der Default steht grau als
       // Platzhalter daneben. Leeres Feld => Card nutzt den Default (bzw. den
       // Sprach-Default). Unveraendert bleiben heisst: nichts in die Config schreiben.
-      // Entitaets-Felder (withList) bekommen zusaetzlich die datalist-Auswahl
-      // der in HA vorhandenen Entitaeten (Autocomplete beim Tippen).
+      // Entitaets-Felder (withList) bekommen zusaetzlich eine EIGENE datalist
+      // (pvc-ent-<key>), gefiltert nach Einheit/Domain des Feldes (siehe
+      // _refreshEntityList) - Autocomplete beim Tippen.
       const ph = d.dflt || d.hint || '';
+      const listId = withList ? 'pvc-ent-' + d.key : '';
       return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0">' +
         '<label style="flex:0 0 150px;font-size:13px;color:var(--secondary-text-color)">' + esc(d.label) + '</label>' +
-        '<input type="text"' + (withList ? ' list="pvc-entity-list"' : '') + ' data-kind="' + kind + '" data-key="' + d.key + '" data-dflt="' + esc(d.dflt) + '" value="' + esc(val) + '" placeholder="' + esc(ph) + '" style="flex:1;padding:6px 8px;border:1px solid var(--divider-color);border-radius:6px;background:var(--card-background-color);color:var(--primary-text-color)">' +
+        '<input type="text"' + (withList ? ' list="' + listId + '"' : '') + ' data-kind="' + kind + '" data-key="' + d.key + '" data-dflt="' + esc(d.dflt) + '" value="' + esc(val) + '" placeholder="' + esc(ph) + '" style="flex:1;padding:6px 8px;border:1px solid var(--divider-color);border-radius:6px;background:var(--card-background-color);color:var(--primary-text-color)">' +
+        (withList ? '<datalist id="' + listId + '"></datalist>' : '') +
         '</div>';
     };
     const section = (title, inner) => '<div style="margin:10px 0"><div style="font-weight:600;font-size:14px;margin:6px 0;border-bottom:1px solid var(--divider-color);padding-bottom:4px">' + title + '</div>' + inner + '</div>';
@@ -707,7 +728,6 @@ class PvFlowCardEditor extends HTMLElement {
       lblHtml += section(g.cat, inner);
     }
     html += section('Beschriftungen', lblHtml);
-    html += '<datalist id="pvc-entity-list"></datalist>';
     html += '</div>';
     this.innerHTML = html;
     // Entitaets-Auswahlliste (falls hass schon da ist) Fuellen; Count zuruecksetzen,

@@ -35,7 +35,10 @@ ohne Abhängigkeiten (kein Chart-Bibliotheken, reines Vanilla-JS + SVG).
   per Card-Konfiguration (`entities:` / `labels:`) anpassbar — und seit
   Version 2 auch über den **Konfigurations-Dialog** der Card (UI in HA). Im
   Dialog lassen sich alle Entitäten-Felder direkt aus einer **Auswahlliste
-  der in HA vorhandenen Entitäten** wählen (Autocomplete mit ID + freundlichem Namen).
+  der in HA vorhandenen Entitäten** wählen (Autocomplete mit ID + freundlichem
+  Namen) — pro Feld gefiltert auf die passenden Einheiten (Leistungsfelder
+  nur W/kW-Sensoren, Tageserträge kWh/Wh, SoC/Autarkie in %, Hz, V;
+  beim Sonnenfeld nur `sun.*`-Entitäten).
 - **Sprachwahl**: Alle Pfeil-Texte, Statusmeldungen und Default-Beschriftungen
   wahlweise **Deutsch (Standard)** oder **Englisch** (`language: de|en`) — auch
   im Konfigurations-Dialog umschaltbar; Zahlen- und Datumsformate folgen der
