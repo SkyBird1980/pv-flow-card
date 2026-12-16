@@ -108,6 +108,29 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
     rAF via `.pvc-spin`) liegt unter dem stillstehenden Körper mit Gesicht
     (`PVC_SUN_BODY_B64`). Bei Umbauten beide Ebenen und deren Opazität
     (Tag/Nacht) konsistent halten.
+11. **Klickbare Werte → HA-Verlaufsdialog (more-info):** Wert-Labels koennen
+    eine Entitäts-Referenz tragen, damit ein Klick den HA-Standard-More-Info-
+    Dialog (Verlaufsdiagramm) fuer die Entität oeffnet — gleiches Verhalten wie
+    HA-eigene Karten. Mechanik:
+    - `mi(key)` liefert die Entitaet-ID oder `''` (fehlend/`unavailable`/
+      `unknown`); `miAttr(ent)` haengt daraus `class="pvc-cl" data-ent="..."`
+      an das `<text>`-Element.
+    - `lbl(...)` und `lblO(...)` nehmen einen optionalen `ent`-Parameter (7.Argument);
+      nur wenn `mi(key)` einen Wert liefert, wird das Label klickbar.
+    - Klick-Handler wird **einmalig pro Instanz** registriert (`this._miBound`-Flag),
+      feuert `hass-more-info` (`detail: { entityId }`, `bubbles`+`composed`,
+      `stopPropagation()`). Handler muss Klicks auf untergeordnete `<tspan>`
+      via `closest('.pvc-cl')` zum traegern `<text>` hochsteigen lassen.
+    - **Klickbare Entitäten:** `wr_ac`, `house`, `grid`, `battery_soc`,
+      `battery_power`, `bkw_ac` (Default-IDs in `DEFAULT_ENTITIES`), plus die
+      PV-Strings `pv_dc1`/`pv_dc2`/`wr_dc3`/`wr_dc4` (nur wenn in Config gesetzt,
+      siehe Regel 7) und die Netz-Detailwerte `grid_v_a`/`grid_v_b`/`grid_v_c`/
+      `grid_hz` (als einzelne `<tspan>` in der Netz-Box-Detailzeile).
+    - **Kein Default-Fallback** auf eine nicht existente Entität: nur klickbar,
+      wenn `mi(key)` eine verfuegbare ID liefert. Neue klickbare Werte immer
+      ueber `mi(key)` + `ent`-Parameter einhaengen, nie `data-ent` hart setzen.
+    CSS-Klasse `.pvc-cl` (Cursor-Zeiger + Hover-Transparenz) ist im Style-Block
+    vorhanden; ungenutzt bleibt sie, sobald kein `ent` durchgereicht wird.
 
 ## Arbeitsweise
 
