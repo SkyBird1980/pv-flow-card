@@ -163,3 +163,11 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
 - **Neue Kennzahl in Fußzeile**: `svg += lbl(450, 498, '...')` bzw. Zeile 516.
 - **Sonne/Mond-Verhalten**: Block `if (sunAbove === false) {...} else {...}`
   im Himmel-Teil; Nacht-/Tag-Zweig respektieren.
+
+## Release-Workflow
+
+- **Release-Notes-Dateien liegen im Unterordner `release_notes/`** (nicht im
+  Repo-Root). Naming: `release_notes/release_notes_v<version>.md`.
+- `gh release create v<version> --notes-file release_notes/release_notes_v<version>.md --title "..."`
+- Vor dem Tag: `PVC_VERSION` bumpen, Tests laufen lassen, dann Commit + Tag +
+  Push + `gh release create`.
