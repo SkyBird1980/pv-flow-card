@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261216a';
+const PVC_VERSION = '20261216b';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -118,9 +118,12 @@ class PvFlowCard extends HTMLElement {
     if (!this._miBound) {
       this._miBound = true;
       this.addEventListener('click', (ev) => {
-        const t = ev.target;
-        if (!t || !t.classList || !t.classList.contains('pvc-cl')) return;
-        const ent = t.getAttribute('data-ent');
+        let t = ev.target;
+        if (!t || !t.classList) return;
+        // Klick kann auf <text> oder auf einem untergeordneten <tspan> landen
+        let el = t.classList.contains('pvc-cl') ? t : t.closest && t.closest('.pvc-cl');
+        if (!el) return;
+        const ent = el.getAttribute('data-ent');
         if (!ent) return;
         ev.stopPropagation();
         this.dispatchEvent(new CustomEvent('hass-more-info', {
@@ -356,7 +359,16 @@ class PvFlowCard extends HTMLElement {
     svg += lblO(333, 468, sl('battery_label', 'HVS') + ' · ' + dec(kwh, 1) + ' kWh / ' + sl('battery_capacity', T.batteryCapacity), 11, '', 600);
 
     const gdir = importing ? [T.gridImport, IMP] : exporting ? [T.gridExport, EXP] : ['—', sec];
-    svg += box(650, 344, 190, 106, lbl(745, 364, sl('grid_title', T.gridTitle), 12, sec) + lbl(745, 386, f(Math.abs(grid)) + ' W', 16, '', 700, mi('grid')) + lbl(745, 402, gdir[0], 11, gdir[1], 600) + lbl(745, 428, 'L1 ' + Math.round(vA) + ' · L2 ' + Math.round(vB) + ' · L3 ' + Math.round(vC) + ' V · ' + dec(hz, 2) + ' Hz', 8, sec));
+    // Netz-Detailzeile: L1/L2/L3-Spannung und Frequenz einzeln klickbar
+    // (mehrere <tspan> mit je eigener Entitaet in einem <text>).
+    const spT = (t, ent) => ent ? '<tspan' + miAttr(ent) + '>' + t + '</tspan>' : '<tspan>' + t + '</tspan>';
+    const gridDetail = lbl(745, 428,
+      spT('L1 ', '') + spT(Math.round(vA), mi('grid_v_a')) +
+      spT(' · L2 ', '') + spT(Math.round(vB), mi('grid_v_b')) +
+      spT(' · L3 ', '') + spT(Math.round(vC), mi('grid_v_c')) +
+      spT(' V · ', '') + spT(dec(hz, 2), mi('grid_hz')) + spT(' Hz', ''),
+      8, sec);
+    svg += box(650, 344, 190, 106, lbl(745, 364, sl('grid_title', T.gridTitle), 12, sec) + lbl(745, 386, f(Math.abs(grid)) + ' W', 16, '', 700, mi('grid')) + lbl(745, 402, gdir[0], 11, gdir[1], 600) + gridDetail);
     // Alle Pfeile (auch bedingte)obersten Layer — NACH allen Karten gezeichnet
     svg += flows;
     // Label-Positionen an die neuen Pfeil-Endpunkte anpassen
