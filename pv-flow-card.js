@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261216c';
+const PVC_VERSION = '20261216d';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -393,11 +393,6 @@ class PvFlowCard extends HTMLElement {
       svg += lbl(450, 498, sl('footer_autarky', T.footerAutarky) + Math.round(autarky) + ' %   ·   ' + sl('footer_pv', T.footerPv) + f(pvDc) + ' W   ·   ' + sl('footer_export', T.footerExport) + kwhFmt(expDay), 12, sec);
       svg += lbl(450, 516, sl('footer_wr', T.footerWr) + kwhFmt(kDay) + '   ·   ' + sl('footer_bkw', T.footerBkw) + kwhFmt(fDay) + '   ·   ' + new Date().toLocaleTimeString(langEn ? 'en-GB' : 'de-DE', { hour: '2-digit', minute: '2-digit' }), 12, sec);
     }
-
-    // TEST-MARKER (temporaer, Workflow-Test): roter Schriftzug "Test"
-    // diagonal von links unten nach rechts oben; zuletzt angehaengt => liegt
-    // ueber allen anderen Elementen. Wird nach dem Test wieder entfernt.
-    svg += '<text x="450" y="265" text-anchor="middle" font-size="72" font-weight="bold" fill="#ef4444" opacity="0.75" transform="rotate(-29 450 265)">Test</text>';
 
     this.style.display = 'block';
     this.style.width = '100%';
