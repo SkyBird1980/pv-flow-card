@@ -31,6 +31,10 @@ ohne Abhängigkeiten (kein Chart-Bibliotheken, reines Vanilla-JS + SVG).
   - „Überschuss → Speicher"-Pfad für WR, der aus Eigenstrom lädt
 - **Kennzahlen**: SoC, Lade-/Entladeleistung, Spannungen/Frequenz am Netz,
   Tageserträge, Autarkiequote
+- **Klickbare Werte**: Klick auf einen Leistungswert (WR, Haus, Netz, Batterie,
+  BKW oder eine PV-Box) öffnet den HA-Verlaufsdialog (More-Info-Popup) für die
+  dazugehörige Entität — gleiches Verhalten wie bei HA-eigenen Karten. Werte
+  ohne verfügbare Entität (nicht konfiguriert/offline) sind nicht klickbar
 - **Konfigurierbar**: Entitäts-IDs und Beschriftungen ohne Code-Änderung
   per Card-Konfiguration (`entities:` / `labels:`) anpassbar — und seit
   Version 2 auch über den **Konfigurations-Dialog** der Card (UI in HA). Im
