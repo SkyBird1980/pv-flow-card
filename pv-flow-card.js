@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261218a';
+const PVC_VERSION = '20261218b';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -522,7 +522,7 @@ class PvFlowCardEditor extends HTMLElement {
     const E = ['kWh', 'Wh'];          // Tages-/Energiezähler
     return {
       entities: [
-        { cat: 'Kostal WR', items: [
+        { cat: 'Haupt WR', items: [
           this._ent('pv_dc1', 'PV 1 (DC, optional)', '', 'sensor.dein_erster_string', W),
           this._ent('pv_dc2', 'PV 2 (DC, optional)', '', 'sensor.dein_zweiter_string', W),
           this._ent('wr_dc3', 'PV 3 (DC, optional)', '', 'sensor.dein_dritter_string', W),
@@ -534,10 +534,10 @@ class PvFlowCardEditor extends HTMLElement {
           this._ent('autarky_day', 'Autarkie heute', 'sensor.wechselrichter_autarky_day', '', ['%']),
           this._ent('wr_day', 'WR Ertrag Tag 1', 'sensor.wechselrichter_energy_pv1_day', '', E),
           this._ent('wr_day2', 'WR Ertrag Tag 2', 'sensor.wechselrichter_energy_pv2_day', '', E),
-          this._ent('wr_dc3_day', 'PV 3 Ertrag Tag (optional)', '', 'sensor.dein_dritter_string_tag', E),
-          this._ent('wr_dc4_day', 'PV 4 Ertrag Tag (optional)', '', 'sensor.dein_vierter_string_tag', E),
+          this._ent('wr_dc3_day', 'WR Ertrag Tag 3 (optional)', '', 'sensor.dein_dritter_string_tag', E),
+          this._ent('wr_dc4_day', 'WR Ertrag Tag 4 (optional)', '', 'sensor.dein_vierter_string_tag', E),
         ] },
-        { cat: 'Balkonkraftwerk (OpenDTU)', items: [
+        { cat: 'Balkonkraftwerk', items: [
           this._ent('bkw_ac', 'BKW AC', 'sensor.opendtu_ac_power', '', W),
           this._ent('bkw_ch1', 'BKW CH1', 'sensor.bkw_ch1_power', '', W),
           this._ent('bkw_ch2', 'BKW CH2', 'sensor.bkw_ch2_power', '', W),
@@ -560,7 +560,7 @@ class PvFlowCardEditor extends HTMLElement {
         ] },
       ],
       labels: [
-        { cat: 'Kostal WR', items: [
+        { cat: 'Haupt WR', items: [
           this._lbl('wr_title', 'WR Titel', 'Kostal WR'),
           this._lbl('pv1_title', 'PV 1 Titel', 'PV 1'),
           this._lbl('pv1_sub', 'PV 1 Sub', '6,15 kWp'),
@@ -573,7 +573,7 @@ class PvFlowCardEditor extends HTMLElement {
           this._lbl('battery_label', 'Batterie Label', 'HVS'),
           this._lbl('battery_capacity', 'Batterie Kapazität', '7,7 kWh'),
         ] },
-        { cat: 'Balkonkraftwerk (OpenDTU)', items: [
+        { cat: 'Balkonkraftwerk', items: [
           this._lbl('bkw_title', 'BKW Titel', 'Balkonkraftwerk'),
           this._lbl('bkw_sub', 'BKW Sub', 'OpenDTU (Hoymiles)'),
           this._lbl('bkw_wp', 'BKW Wp', '3× 430 Wp'),
