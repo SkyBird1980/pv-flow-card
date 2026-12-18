@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261218c';
+const PVC_VERSION = '20261218d';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -22,7 +22,7 @@ const PVC_I18N = {
     wrTitle: 'Haupt WR',
     bkwTitle: 'Balkonkraftwerk',
     gridTitle: 'Netz (KSEM)',
-    batteryCapacity: '7,7 kWh',
+    batteryLabel: 'Speicher',
     pv1Sub: '6,15 kWp',
     pv2Sub: '6,15 kWp',
     footerAutarky: 'Autarkie heute ',
@@ -46,7 +46,7 @@ const PVC_I18N = {
     wrTitle: 'Main WR',
     bkwTitle: 'Balcony PV',
     gridTitle: 'Grid (KSEM)',
-    batteryCapacity: '7.7 kWh',
+    batteryLabel: 'Battery',
     pv1Sub: '6.15 kWp',
     pv2Sub: '6.15 kWp',
     footerAutarky: 'Self-sufficiency today ',
@@ -89,7 +89,6 @@ class PvFlowCard extends HTMLElement {
       bkw_dc: 'sensor.opendtu_dc_power',
       battery_power: 'sensor.wechselrichter_battery_power',
       battery_soc: 'sensor.wechselrichter_battery_soc',
-      battery_kwh: 'number.batterie_kapazitat_aktuell',
       grid: 'sensor.ksem_ac_meter_watts',
       grid_hz: 'sensor.ksem_ac_meter_hz',
       grid_v_a: 'sensor.ksem_ac_meter_phase_voltage_an',
@@ -147,7 +146,12 @@ class PvFlowCard extends HTMLElement {
     const odOnline = ok(eid('bkw_ac')) || ok(eid('bkw_ch1'));
     const battP = n(eid('battery_power'));
     const soc = Math.max(0, Math.min(100, n(eid('battery_soc'))));
-    const kwh = n(eid('battery_kwh'));
+    // Restkapazität: explizit konfigurierte battery_kwh-Entität hat Vorrang
+    // (Abwärtskompatibilität); sonst Berechnung SoC × Gesamtkapazität
+    // (cfg.battery_capacity_kwh) — dann ist keine eigene Entität nötig.
+    const capKwh = parseFloat(cfg.battery_capacity_kwh);
+    const kwhEnt = (cfg.entities || {}).battery_kwh;
+    const kwh = kwhEnt ? n(kwhEnt) : (capKwh > 0 ? soc / 100 * capKwh : 0);
     let grid = n(eid('grid')); // >0 = Bezug, <0 = Einspeisung
     if (cfg.grid_invert === true) grid = -grid;
     const hz = n(eid('grid_hz'));
@@ -358,7 +362,7 @@ class PvFlowCard extends HTMLElement {
     svg += lblO(333, 400, Math.round(soc) + ' %', 19, '', 700, mi('battery_soc'));
     svg += lblO(333, 418, (charging ? '+' : discharging ? '−' : '') + f(Math.abs(battP)) + ' W', 12, '', 600, mi('battery_power'));
     svg += lblO(333, 434, charging ? T.charging : discharging ? T.discharging : T.idle, 10, charging ? CHG : discharging ? DIS : '#ffffff', 600);
-    svg += lblO(333, 468, sl('battery_label', 'HVS') + ' · ' + dec(kwh, 1) + ' kWh / ' + sl('battery_capacity', T.batteryCapacity), 11, '', 600);
+    svg += lblO(333, 468, sl('battery_label', T.batteryLabel) + ' · ' + dec(kwh, 1) + ' kWh' + (capKwh > 0 ? ' / ' + dec(capKwh, 1) + ' kWh' : ''), 11, '', 600);
 
     const gdir = importing ? [T.gridImport, IMP] : exporting ? [T.gridExport, EXP] : ['—', sec];
     // Netz-Detailzeile: L1/L2/L3-Spannung und Frequenz einzeln klickbar
@@ -532,7 +536,7 @@ class PvFlowCardEditor extends HTMLElement {
           this._ent('wr_ac', 'WR AC', 'sensor.wechselrichter_ac_power', '', W),
           this._ent('battery_power', 'Batterie Leistung', 'sensor.wechselrichter_battery_power', '', W),
           this._ent('battery_soc', 'Batterie SoC', 'sensor.wechselrichter_battery_soc', '', ['%']),
-          this._ent('battery_kwh', 'Batterie Kapazität', 'number.batterie_kapazitat_aktuell', '', ['kWh']),
+          this._ent('battery_kwh', 'Batterie kWh (Entität, optional)', '', 'überschreibt die Berechnung aus SoC × Kapazität', ['kWh']),
           this._ent('autarky_day', 'Autarkie heute', 'sensor.wechselrichter_autarky_day', '', ['%']),
           this._ent('wr_day', 'WR Ertrag Tag 1', 'sensor.wechselrichter_energy_pv1_day', '', E),
           this._ent('wr_day2', 'WR Ertrag Tag 2', 'sensor.wechselrichter_energy_pv2_day', '', E),
@@ -572,8 +576,7 @@ class PvFlowCardEditor extends HTMLElement {
           this._lbl('wr3_sub', 'PV 3 Sub (kWp)', '', '4,60 kWp'),
           this._lbl('wr4_title', 'PV 4 Titel', 'PV 4'),
           this._lbl('wr4_sub', 'PV 4 Sub (kWp)', '', '4,60 kWp'),
-          this._lbl('battery_label', 'Batterie Label', 'HVS'),
-          this._lbl('battery_capacity', 'Batterie Kapazität', '7,7 kWh'),
+          this._lbl('battery_label', 'Batterie Label', 'Speicher'),
         ] },
         { cat: 'Balkonkraftwerk', items: [
           this._lbl('bkw_title', 'BKW Titel', 'Balkonkraftwerk'),
@@ -748,6 +751,8 @@ class PvFlowCardEditor extends HTMLElement {
         '<option value="de"' + (cfg.language === 'en' ? '' : ' selected') + '>Deutsch (Standard)</option>' +
         '<option value="en"' + (cfg.language === 'en' ? ' selected' : '') + '>English</option>' +
         '</select></label>' +
+        '<label style="display:flex;align-items:center;gap:8px;margin:4px 0">Gesamtkapazität Speicher (kWh)' +
+        '<input type="number" data-opt="battery_capacity_kwh" step="0.1" min="0" placeholder="z. B. 7,7" style="width:100px;padding:6px 8px;border:1px solid var(--divider-color);border-radius:6px;background:var(--card-background-color);color:var(--primary-text-color)" value="' + (cfg.battery_capacity_kwh != null ? cfg.battery_capacity_kwh : '') + '"></label>' +
       '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="grid_invert"' + (cfg.grid_invert === true ? ' checked' : '') + '> Netz-Vorzeichen umdrehen (grid_invert)</label>' +
       '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="show_all_arrows"' + (cfg.show_all_arrows === true ? ' checked' : '') + '> Alle Pfeile dauerhaft einblenden (Debug)</label>' +
       '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="footer"' + (cfg.footer !== false ? ' checked' : '') + '> Fußzeile anzeigen</label>'
@@ -792,6 +797,12 @@ class PvFlowCardEditor extends HTMLElement {
         if (opt === 'grid_invert') { if (t.checked) this._ecSet(this._config, ['grid_invert'], true); else this._ecDel(this._config, ['grid_invert']); }
         if (opt === 'show_all_arrows') { if (t.checked) this._ecSet(this._config, ['show_all_arrows'], true); else this._ecDel(this._config, ['show_all_arrows']); }
         if (opt === 'footer') { if (t.checked) this._ecDel(this._config, ['footer']); else this._ecSet(this._config, ['footer'], false); }
+        this._fire();
+        return;
+      }
+      if (t.type === 'number' && t.getAttribute('data-opt') === 'battery_capacity_kwh') {
+        const v = parseFloat(t.value);
+        if (v > 0) this._ecSet(this._config, ['battery_capacity_kwh'], v); else this._ecDel(this._config, ['battery_capacity_kwh']);
         this._fire();
         return;
       }

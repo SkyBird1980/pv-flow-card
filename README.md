@@ -94,6 +94,7 @@ type: custom:pv-flow-card
 # grid_invert: true        # Vorzeichen des Netz-Sensors umdrehen
 # show_all_arrows: true    # Debug: alle Pfeile dauerhaft einblenden
 # footer: false        # Fußzeile (Autarkie/Erzeugte/Zeit) ausblenden
+# battery_capacity_kwh: 7.7  # Gesamtkapazität Speicher (kWh); Rest-kWh = SoC × Kapazität
 # aspect: 1.7          # Seitenverhältnis (Breite/Höhe); Standard ~1.7 (900x528)
 # max_width: 700       # maximale Kartenbreite in px
 ```
@@ -122,15 +123,16 @@ language: en                  # Optional: de (Standard) oder en
 grid_invert: true
 show_all_arrows: true
 footer: false
+battery_capacity_kwh: 7.7         # Gesamtkapazität Speicher (kWh); Rest-kWh = SoC × Kapazität
 aspect: 1.7
 max_width: 700
 entities:
   pv_dc1: sensor.meine_pv_ost           # PV 1 Ost (optional - ohne Entry keine Box)
   pv_dc2: sensor.meine_pv_west          # PV 2 West (optional - ohne Entry keine Box)
   wr_dc3: sensor.mein_string_sued       # PV 3 (optional - ohne Entry kein Block)
-  wr_dc3_day: sensor.mein_string_sued_tag  # PV 3 Tagesertrag kWh (optional - zählt zu "Kostal heute")
+  wr_dc3_day: sensor.mein_string_sued_tag  # PV 3 Tagesertrag kWh (optional - zählt zu "Haupt-WR heute")
   wr_dc4: sensor.mein_string_vierter    # PV 4 (optional - ohne Entry kein Block)
-  wr_dc4_day: sensor.mein_string_vierter_tag  # PV 4 Tagesertrag kWh (optional - zählt zu "Kostal heute")
+  wr_dc4_day: sensor.mein_string_vierter_tag  # PV 4 Tagesertrag kWh (optional - zählt zu "Haupt-WR heute")
   wr_ac: sensor.mein_wr                 # Default: sensor.wechselrichter_ac_power
   bkw_ac: sensor.zweite_anlage        # Default: sensor.opendtu_ac_power
   bkw_ch1: sensor.ch1                 # Default: sensor.bkw_ch1_power
@@ -139,7 +141,7 @@ entities:
   bkw_dc: sensor.zweite_anlage_dc     # Default: sensor.opendtu_dc_power
   battery_power: sensor.akku_leistung   # Default: sensor.wechselrichter_battery_power
   battery_soc: sensor.akku_soc          # Default: sensor.wechselrichter_battery_soc
-  battery_kwh: number.akku_kapazitaet   # Default: number.batterie_kapazitat_aktuell
+  battery_kwh: number.akku_kapazitaet   # Optional — überschreibt die Berechnung SoC × battery_capacity_kwh
   grid: sensor.mein_netz                # Default: sensor.ksem_ac_meter_watts
   grid_hz: sensor.netz_hz               # Default: sensor.ksem_ac_meter_hz
   grid_v_a: sensor.netz_l1              # Default: sensor.ksem_ac_meter_phase_voltage_an
@@ -164,16 +166,15 @@ labels:
   bkw_title: "Balkonkraftwerk"       # Default: "Balkonkraftwerk"
   bkw_sub: "Hoymiles (OpenDTU)"      # Default: "OpenDTU (Hoymiles)"
   bkw_wp: "2× 430 Wp"                # Default: "3× 430 Wp"
-  wr_title: "Kostal PEKO"              # Default: "Kostal WR"
+  wr_title: "Haupt-WR"                # Default: "Haupt WR" (EN: "Main WR")
   house_title: "🏠 Haus"               # Default: "🏠 Haus"
   house_sub: "Verbrauch (15-min)"      # Default: "Verbrauch (geglättet)"
   grid_title: "Netz (Stromzähler)"     # Default: "Netz (KSEM)"
-  battery_label: "BYD H"               # Default: "HVS"
-  battery_capacity: "10,0 kWh"         # Default: "7,7 kWh"
+  battery_label: "BYD H"               # Default: "Speicher" (EN: "Battery")
   footer_autarky: "Autarkie heute "    # Default: "Autarkie heute "
   footer_pv: "PV gesamt "              # Default: "PV gesamt "
   footer_export: "Einspeisung heute "  # Default: "Einspeisung heute "
-  footer_wr: "WR heute "               # Default: "Kostal heute "
+  footer_wr: "WR heute "               # Default: "Haupt-WR heute " (EN: "Main WR today ")
   footer_bkw: "Balkon heute "        # Default: "Balkonkraftwerk heute "
 ```
 
@@ -181,6 +182,12 @@ labels:
 neutraleren `wr_day`/`wr_day2` umbenannt (Default-Entitäten unverändert).
 Alte Config-Einträge werden nicht mehr ausgewertet — ggf. unter den neuen
 Keys erneut eintragen.*
+
+*Batterie: Die Restkapazität wird standardmäßig berechnet (SoC ×
+`battery_capacity_kwh`), dafür ist keine eigene Entität nötig. `battery_kwh`
+ist nur noch ein optionaler Override (kein Default mehr); das frühere
+Text-Label `battery_capacity` entfällt — die Gesamtkapazität wird als Zahl
+in `battery_capacity_kwh` geführt und automatisch als „/ X,X kWh" angezeigt.*
 
 Die im Label-Block genannten Defaults gelten für `language: de` (Standard).
 Mit `language: en` greifen automatisch englische Defaults (z. B.
@@ -205,13 +212,13 @@ gesetzt ist.
 | `wr4_title` / `wr4_sub` | *(Labels)* | Titel + kWp-Unterschrift des 4. Blocks (Default-Titel "PV 4") |
 | `battery_power` | `sensor.wechselrichter_battery_power` | Speicher (<0 = lädt) |
 | `battery_soc` | `sensor.wechselrichter_battery_soc` | SoC in % |
-| `battery_kwh` | `number.batterie_kapazitat_aktuell` | nutzbare Kapazität kWh |
+| `battery_kwh` | *(kein Default — optional)* | Rest-kWh-Entität; überschreibt die Berechnung SoC × `battery_capacity_kwh` |
 | `grid` | `sensor.ksem_ac_meter_watts` | Netz (<0 = Einspeisung) |
 | `grid_hz`, `grid_v_a/b/c` | `sensor.ksem_ac_meter_hz`, `..._phase_voltage_an/bn/cn` | Netzqualität |
 | `house` | `sensor.hausenergie_geglattet` | Hausverbrauch (geglättet) |
 | `autarky_day` | `sensor.wechselrichter_autarky_day` | Autarkie heute % |
 | `wr_day` / `wr_day2` | `sensor.wechselrichter_energy_pv1_day` / `..._pv2_day` | Tageserträge |
-| `wr_dc3_day` / `wr_dc4_day` | *(kein Default — optional)* | Tagesertrag PV 3 / PV 4; addiert auf „Kostal heute“ |
+| `wr_dc3_day` / `wr_dc4_day` | *(kein Default — optional)* | Tagesertrag PV 3 / PV 4; addiert auf „Haupt-WR heute" |
 | `bkw_day` | `sensor.opendtu_yield_day` | Tagesertrag zweite Anlage |
 | `export_day` | `sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag` | Einspeisung heute (Wh) |
 
