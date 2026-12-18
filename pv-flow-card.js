@@ -95,8 +95,8 @@ class PvFlowCard extends HTMLElement {
       grid_v_c: 'sensor.ksem_ac_meter_phase_voltage_cn',
       house: 'sensor.hausenergie_geglattet',
       autarky_day: 'sensor.wechselrichter_autarky_day',
-      kostal_day: 'sensor.wechselrichter_energy_pv1_day',
-      kostal_day2: 'sensor.wechselrichter_energy_pv2_day',
+      wr_day: 'sensor.wechselrichter_energy_pv1_day',
+      wr_day2: 'sensor.wechselrichter_energy_pv2_day',
       bkw_day: 'sensor.opendtu_yield_day',
       export_day: 'sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag',
     };
@@ -160,11 +160,11 @@ class PvFlowCard extends HTMLElement {
     const discharging = battP > 20;
     const exporting = grid < -15;
     const importing = grid > 15;
-    const kDay = n(eid('kostal_day')) + n(eid('kostal_day2')) + n(eid('wr_dc3_day')) + n(eid('wr_dc4_day')); // WR-Ertrag heute inkl. optionaler Strings 3+4 (kWh)
+    const kDay = n(eid('wr_day')) + n(eid('wr_day2')) + n(eid('wr_dc3_day')) + n(eid('wr_dc4_day')); // WR-Ertrag heute inkl. optionaler Strings 3+4 (kWh)
     const fDay = n(eid('bkw_day')); // Zweitanlagen-Ertrag heute (kWh)
     const expDay = n(eid('export_day')) / 1000; // Einspeisung heute (Wh -> kWh)
-    const hoymilesSurplus = Math.max(0, bkw - house); // Überschuss -> Kostal WR -> BYD-Akku
-    const surplusToBatt = hoymilesSurplus > 30 && charging && kAc < 0; // Kostal lädt BYD und bezieht AC (negative AC-Leistung)
+    const hoymilesSurplus = Math.max(0, bkw - house); // Überschuss -> WR -> BYD-Akku
+    const surplusToBatt = hoymilesSurplus > 30 && charging && kAc < 0; // WR lädt BYD und bezieht AC (negative AC-Leistung)
     const sec = 'var(--secondary-text-color)';
     const AMBER = '#f59e0b', AC = '#fbbf24', CHG = '#34d399', DIS = '#a78bfa', IMP = '#ef4444', EXP = '#22c55e';
 
@@ -265,17 +265,17 @@ class PvFlowCard extends HTMLElement {
     // in der Config gesetzt ist (kein Default-Rendering mit „0 W“)
     const ostOn = allFlows || !!(cfg.entities && cfg.entities.pv_dc1);
     const westOn = allFlows || !!(cfg.entities && cfg.entities.pv_dc2);
-    // PV -> Kostal (PV 1 links, PV 2 Mitte, PV 3 rechts)
+    // PV -> WR (PV 1 links, PV 2 Mitte, PV 3 rechts)
     // show_all_arrows: Pfeile auch ohne konfigurierte Entität zeichnen (Dummy-Wert 20)
     const fw = (v) => (allFlows && !(v >= 15) ? 20 : v);
     if (ostOn) flows += flow('a', 160, 158, 290, 212, AMBER, fw(dcOst));
-    // PV 2 (Mitte) -> Kostal WR: senkrecht auf die WR-Mitte (334)
+    // PV 2 (Mitte) -> WR: senkrecht auf die WR-Mitte (334)
     if (westOn) flows += flow('a', 334, 158, 334, 212, AMBER, fw(dcWest));
-    // PV 3 (rechts) -> Kostal WR: DC-Pfeil wie bei PV 1/PV 2
+    // PV 3 (rechts) -> WR: DC-Pfeil wie bei PV 1/PV 2
     if (wr3On) flows += flow('a', 500, 158, 378, 212, AMBER, fw(wrDc3));
-    // 4. String (unten links vom WR) -> Kostal WR: eigener DC-Pfeil
+    // 4. String (unten links vom WR) -> WR: eigener DC-Pfeil
     if (wr4On) flows += flow('a', 162, 300, 278, 276, AMBER, fw(wrDc4));
-    // Kostal -> Haus
+    // WR -> Haus
     flows += flow('b', 410, 242, 538, 242, AC, kAc);
     // OpenDTU -> Haus
     flows += flow('b', 715, 178, 662, 206, AC, bkw);
@@ -297,10 +297,10 @@ class PvFlowCard extends HTMLElement {
       if (kOn || allFlows) flows += flow('f', 410, 262, 648, 358, EXP, exporting ? Math.max(kEx, 20) : 20);
       if (fOn || allFlows) flows += flow('f', 795, 184, 756, 344, EXP, exporting ? Math.max(fEx, 20) : 20);
     }
-    // OpenDTU-Überschuss -> Kostal WR (lädt BYD-Akku) — führt unter der PV-West-Fläche entlang
+    // OpenDTU-Überschuss -> WR (lädt BYD-Akku) — führt unter der PV-West-Fläche entlang
     const spX1 = 690, spY1 = 168, spX2 = 410, spY2 = 225;
     if (surplusToBatt || allFlows) flows += flow('b', spX1, spY1, spX2, spY2, AC, surplusToBatt ? hoymilesSurplus : 60);
-    // Batterie: Pfeile kommen wie zuvor vom Kostal WR, docken oben an der Batterie
+    // Batterie: Pfeile kommen wie zuvor vom WR, docken oben an der Batterie
     // aber leicht versetzt an (Laden links, Entladen rechts von der Mitte)
     if (charging || allFlows) flows += flow('c', 321, 276, 321, 334, CHG, charging ? -battP : 35);
     if (discharging || allFlows) flows += flow('d', 345, 334, 345, 276, DIS, discharging ? battP : 35);
@@ -339,11 +339,11 @@ class PvFlowCard extends HTMLElement {
     bkwBox += lbl(777, chY + 3, sl('bkw_wp', '3× 430 Wp'), 9, sec);
     const bkwH = 88 + Math.max(0, chLines.length - 1) * 11;
     svg += box(690, 90, 175, bkwH, bkwBox);
-    // Kostal WR mittig unter der PV-2-Box (Mitte x=334)
+    // WR mittig unter der PV-2-Box (Mitte x=334)
     svg += box(258, 212, 152, 64, lbl(334, 231, sl('wr_title', 'Kostal WR'), 13, sec) + lbl(334, 252, f(kAc) + ' W AC', 16, '', 700, mi('wr_ac')) + lbl(334, 268, 'DC ' + f(dcOst + dcWest) + ' W', 10, sec));
     svg += box(540, 206, 160, 80, lbl(620, 226, sl('house_title', T.houseTitle), 13, sec) + lbl(620, 250, f(house) + ' W', 17, '', 700, mi('house')) + lbl(620, 268, sl('house_sub', T.houseSub), 10, sec));
 
-    // Batterie mittig unter dem Kostal WR (x-Mitte 334, wie die WR-Box)
+    // Batterie mittig unter dem WR (x-Mitte 334, wie die WR-Box)
     const bh = 94 * soc / 100;
     const by = 348 + (94 - bh);
     const bcol = charging ? CHG : discharging ? DIS : '#64748b';
@@ -532,8 +532,8 @@ class PvFlowCardEditor extends HTMLElement {
           this._ent('battery_soc', 'Batterie SoC', 'sensor.wechselrichter_battery_soc', '', ['%']),
           this._ent('battery_kwh', 'Batterie Kapazität', 'number.batterie_kapazitat_aktuell', '', ['kWh']),
           this._ent('autarky_day', 'Autarkie heute', 'sensor.wechselrichter_autarky_day', '', ['%']),
-          this._ent('kostal_day', 'WR Ertrag Tag 1', 'sensor.wechselrichter_energy_pv1_day', '', E),
-          this._ent('kostal_day2', 'WR Ertrag Tag 2', 'sensor.wechselrichter_energy_pv2_day', '', E),
+          this._ent('wr_day', 'WR Ertrag Tag 1', 'sensor.wechselrichter_energy_pv1_day', '', E),
+          this._ent('wr_day2', 'WR Ertrag Tag 2', 'sensor.wechselrichter_energy_pv2_day', '', E),
           this._ent('wr_dc3_day', 'PV 3 Ertrag Tag (optional)', '', 'sensor.dein_dritter_string_tag', E),
           this._ent('wr_dc4_day', 'PV 4 Ertrag Tag (optional)', '', 'sensor.dein_vierter_string_tag', E),
         ] },

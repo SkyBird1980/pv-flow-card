@@ -147,8 +147,8 @@ entities:
   grid_v_c: sensor.netz_l3              # Default: sensor.ksem_ac_meter_phase_voltage_cn
   house: sensor.mein_haus               # Default: sensor.hausenergie_geglattet
   autarky_day: sensor.autarkie          # Default: sensor.wechselrichter_autarky_day
-  kostal_day: sensor.wr_ertrag          # Default: sensor.wechselrichter_energy_pv1_day
-  kostal_day2: sensor.wr_ertrag2        # Default: sensor.wechselrichter_energy_pv2_day
+  wr_day: sensor.wr_ertrag              # Default: sensor.wechselrichter_energy_pv1_day
+  wr_day2: sensor.wr_ertrag2            # Default: sensor.wechselrichter_energy_pv2_day
   bkw_day: sensor.zweite_ertrag       # Default: sensor.opendtu_yield_day
   export_day: sensor.einspeisung_tag    # Default: sensor.keller_wye_..._einspeisung_tag (Wh)
   sun: sun.meine_sonne                  # Default: sun.sun
@@ -176,6 +176,11 @@ labels:
   footer_wr: "WR heute "               # Default: "Kostal heute "
   footer_bkw: "Balkon heute "        # Default: "Balkonkraftwerk heute "
 ```
+
+*Hinweis: Die Tagesertrags-Keys wurden von `kostal_day`/`kostal_day2` in die
+neutraleren `wr_day`/`wr_day2` umbenannt (Default-Entitäten unverändert).
+Alte Config-Einträge werden nicht mehr ausgewertet — ggf. unter den neuen
+Keys erneut eintragen.*
 
 Die im Label-Block genannten Defaults gelten für `language: de` (Standard).
 Mit `language: en` greifen automatisch englische Defaults (z. B.
@@ -205,7 +210,7 @@ gesetzt ist.
 | `grid_hz`, `grid_v_a/b/c` | `sensor.ksem_ac_meter_hz`, `..._phase_voltage_an/bn/cn` | Netzqualität |
 | `house` | `sensor.hausenergie_geglattet` | Hausverbrauch (geglättet) |
 | `autarky_day` | `sensor.wechselrichter_autarky_day` | Autarkie heute % |
-| `kostal_day` / `kostal_day2` | `sensor.wechselrichter_energy_pv1_day` / `..._pv2_day` | Tageserträge |
+| `wr_day` / `wr_day2` | `sensor.wechselrichter_energy_pv1_day` / `..._pv2_day` | Tageserträge |
 | `wr_dc3_day` / `wr_dc4_day` | *(kein Default — optional)* | Tagesertrag PV 3 / PV 4; addiert auf „Kostal heute“ |
 | `bkw_day` | `sensor.opendtu_yield_day` | Tagesertrag zweite Anlage |
 | `export_day` | `sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag` | Einspeisung heute (Wh) |
