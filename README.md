@@ -3,7 +3,7 @@
 Eine animierte **Home-Assistant-Card** für den PV-Energiefluss: Dach-Sonnenstand,
 drehende Sonne oder Sternenhimmel, treibende Wolken, animierte Leistungspfeile
 zwischen PV, Wallbox/WR, Haus, Speicher und Netz — alles in einer SVG-Card,
-ohne Abhängigkeiten (kein Chart-Bibliotheken, reines Vanilla-JS + SVG).
+ohne Abhängigkeiten (keine Chart-Bibliotheken, reines Vanilla-JS + SVG).
 
 ![PV Flow Card — Tagesansicht](screenshot.png)
 *Die Card in Aktion: Animierte Sonne mit Tagesverlauf + Wolken, animierte Leistungspfeile, Speicher- und Netzdetails*
@@ -28,7 +28,7 @@ ohne Abhängigkeiten (kein Chart-Bibliotheken, reines Vanilla-JS + SVG).
   - Eigenproduktion (z. B. OpenDTU/Hoymiles) → Haus
   - Netz ↔ Haus (Bezug rot, Einspeisung grün)
   - Speicher lädt (grün) / entlädt (violett), füllender Balken pulsiert
-  - „Überschuss → Speicher"-Pfad für WR, der aus Eigenstrom lädt
+  - „Überschuss → Speicher“-Pfad für WR, der aus Eigenstrom lädt
 - **Kennzahlen**: SoC, Lade-/Entladeleistung, Spannungen/Frequenz am Netz,
   Tageserträge, Autarkiequote
 - **Klickbare Werte**: Klick auf einen Leistungswert (WR, Haus, Netz, Batterie,
@@ -52,37 +52,35 @@ ohne Abhängigkeiten (kein Chart-Bibliotheken, reines Vanilla-JS + SVG).
 - **Größe einstellbar**: Standard ist die volle Kartenbreite; `aspect`
   (Seitenverhältnis), `width` (z. B. `"75%"`) und `max_width` (Breite
   in px) erlauben Overrides
-- **Nur eine Datei**, keine Build-Schritte, keine externen Libraries
+- **Nur eine Datei**, keine Build-Schritte, keine externen Bibliotheken
 
 ## Installation
 
-### Variante A: Mit HACS (empfohlen)
+### Variante A: Über den HA-Marktplatz (empfohlen)
 
-Voraussetzung: Seit dem Marketplace installier ist braucht man kein HACS mehr.
-
-1. Einstellungen -> Marketplace (evtl Benutzervereinbarung bestätigen) → oben rechts ⋮ → **„Benutzerdefinierte Repositorys”**
-   (Custom repositories).
-   Inzwischen braucht man 
-3. Repository-URL eintragen: `https://github.com/SkyBird1980/pv-flow-card`
+1. **Einstellungen → Marktplatz** (falls nötig zuerst die
+   Benutzervereinbarung bestätigen) → oben rechts ⋮ → **„Benutzerdefinierte
+   Repositorys"** (Custom repositories).
+2. Repository-URL eintragen: `https://github.com/SkyBird1980/pv-flow-card`
    Kategorie: **Dashboard** (lovelace).
-4. Unter „Integrationen” nach **„PV Flow Card”** suchen und installieren.
-   HACS legt die Datei automatisch als Resource an — manuelles
-   Resources-Eintragen entfällt.
-5. Card zum Dashboard hinzufügen (Abschnitt unten).
+3. Nach **„PV Flow Card"** suchen und installieren.
+   Der Marktplatz legt die Datei automatisch als Resource an — ein manuelles
+   Eintragen einer Resource entfällt.
+4. Card zum Dashboard hinzufügen (Abschnitt unten).
 
-Updates können anschließend bequem über HACS eingespielt werden.
+Updates können anschließend bequem über den Marktplatz eingespielt werden.
 
-*Die Card ist bewusst nicht im offiziellen HACS-Default-Store gelistet
+*Die Card ist bewusst nicht in den offiziellen Standard-Katalogen gelistet
 (einzelne Custom-Card, kein Add-on/Integration) — deshalb Installation über
-ein benutzerdefiniertes Repository. Die `hacs.json` im Repo-Root sorgt
-dafür, dass HACS die Card korrekt als Dashboard-Card erkennt.*
+ein benutzerdefiniertes Repository. Die `hacs.json` im Repo-Root bleibt
+erhalten, damit die Card auch weiterhin über HACS installierbar ist.*
 
-### Variante B: Manuell (ohne HACS)
+### Variante B: Manuell (ohne Marktplatz)
 
 1. `pv-flow-card.js` nach Home Assistant nach
    `www/community/pv-flow-card/pv-flow-card.js` kopieren
-   (Pfad via „Datei- & Ordner-Browser”-Add-on oder Samba/SSH).
-2. Einstellungen → Dashboards → Resources → „JS-Module” hinzufügen:
+   (Pfad via „Datei- & Ordner-Browser“-Add-on oder Samba/SSH).
+2. Einstellungen → Dashboards → Resources → „JS-Module“ hinzufügen:
    `/local/community/pv-flow-card/pv-flow-card.js`
    (bei Updates die `?v=`-Version bumpen bzw. Hard-Refresh).
 3. Card zum Dashboard hinzufügen:
@@ -130,9 +128,9 @@ entities:
   pv_dc1: sensor.meine_pv_ost           # PV 1 Ost (optional - ohne Entry keine Box)
   pv_dc2: sensor.meine_pv_west          # PV 2 West (optional - ohne Entry keine Box)
   wr_dc3: sensor.mein_string_sued       # PV 3 (optional - ohne Entry kein Block)
-  wr_dc3_day: sensor.mein_string_sued_tag  # PV 3 Tagesertrag kWh (optional - zaehlt zu "Kostal heute")
+  wr_dc3_day: sensor.mein_string_sued_tag  # PV 3 Tagesertrag kWh (optional - zählt zu "Kostal heute")
   wr_dc4: sensor.mein_string_vierter    # PV 4 (optional - ohne Entry kein Block)
-  wr_dc4_day: sensor.mein_string_vierter_tag  # PV 4 Tagesertrag kWh (optional - zaehlt zu "Kostal heute")
+  wr_dc4_day: sensor.mein_string_vierter_tag  # PV 4 Tagesertrag kWh (optional - zählt zu "Kostal heute")
   wr_ac: sensor.mein_wr                 # Default: sensor.wechselrichter_ac_power
   bkw_ac: sensor.zweite_anlage        # Default: sensor.opendtu_ac_power
   bkw_ch1: sensor.ch1                 # Default: sensor.bkw_ch1_power
@@ -196,8 +194,8 @@ gesetzt ist.
 | `bkw_ac` | `sensor.opendtu_ac_power` | Zweite PV-Anlage / Eigenproduktion (AC) |
 | `bkw_ch1` … `bkw_ch4` | `sensor.bkw_ch1_power` … | Kanäle der zweiten Anlage |
 | `bkw_dc` | `sensor.opendtu_dc_power` | DC-Leistung der zweiten Anlage |
-| `wr_dc3` | *(kein Default - optional)* | 3. PV-String (DC); Block nur sichtbar wenn gesetzt |
-| `wr_dc4` | *(kein Default - optional)* | 4. PV-String (DC); Block unten links vom WR, nur sichtbar wenn gesetzt |
+| `wr_dc3` | *(kein Default — optional)* | 3. PV-String (DC); Block nur sichtbar wenn gesetzt |
+| `wr_dc4` | *(kein Default — optional)* | 4. PV-String (DC); Block unten links vom WR, nur sichtbar wenn gesetzt |
 | `wr3_title` / `wr3_sub` | *(Labels)* | Titel + kWp-Unterschrift des 3. Blocks (z. B. "PV Süd" / "4,6 kWp") |
 | `wr4_title` / `wr4_sub` | *(Labels)* | Titel + kWp-Unterschrift des 4. Blocks (Default-Titel "PV 4") |
 | `battery_power` | `sensor.wechselrichter_battery_power` | Speicher (<0 = lädt) |
