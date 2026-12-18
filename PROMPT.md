@@ -32,7 +32,7 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    Frame als `stroke-dashoffset` gesetzt — ein negativer `animation-delay` als
    CSS-Fix ist KEINE Lösung, die Animation startet sonst bei jedem
    `innerHTML`-Rebuild von vorn.
-   Ausnahmen (okay, da kurze/lus-Animationen): Pulsieren der Batterie.
+   Ausnahmen (okay, da kurze Animationen): Pulsieren der Batterie.
    **Nicht mehr Ausnahme:** Das Funkeln der Sterne lief bisher per
    CSS-Keyframe (`pvc-tw`) und wurde bei jedem Re-Render zurückgesetzt —
    inzwischen läuft auch das über den rAF-Loop (`data-ph`/`data-dur` pro Stern,
@@ -65,7 +65,10 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    Weitere Config-Optionen: `grid_invert` (Netz-Vorzeichen), `show_all_arrows`
    (Debug: alle bedingten Pfeile dauerhaft zeigen), `footer: false`
    (Fußzeile aus), `language` (Textsprache `de` (Standard) oder `en`),
-   `aspect` (Seitenverhältnis) und `max_width` (Breite px).
+   `aspect` (Seitenverhältnis), `width` (z. B. `"75%"`) und `max_width`
+   (Breite px), `battery_capacity_kwh` (Gesamtkapazität Speicher in kWh —
+   daraus wird die angezeigte Rest-kWh als SoC × Kapazität berechnet, sofern
+   keine eigene `battery_kwh`-Entität gesetzt ist; diese hat Vorrang).
    Entitäten-Felder im Editor bekommen zusaetzlich eine **Autocomplete-
    Auswahlliste**, gefiltert pro Feld (`set hass(h)`-Setter im Editor baut
    pro Feld eine eigene `<datalist id="pvc-ent-<key>">` aus `hass.states`;
@@ -83,8 +86,9 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    nach jeder Editor-Änderung prüfen, dass alle vorhandenen Keys noch
    gerendert werden (Test-Checks: `data-key="..."` im Editor-HTML).
    Neue Keys in README dokumentieren.
-7. **Optionale Blöcke** (z. B. die PV-Strings `wr_dc3` / `wr_dc4`): werden nur
-   gerendert, wenn die Entität tatsächlich konfiguriert ist (`cfg.entities.key`
+7. **Optionale Blöcke** (z. B. die PV-Strings `wr_dc3` / `wr_dc4`, oder
+   `battery_kwh` als Override für die SoC×Kapazitäts-Berechnung): werden nur
+   gerendert/benannt, wenn die Entität tatsächlich konfiguriert ist (`cfg.entities.key`
    gesetzt) — **kein Default in `DEFAULT_ENTITIES`**, im Editor leerer Default
    mit Platzhalter-Hinweis. Labels dazu laufen über `sl()` (z. B. `wr3_title`,
    `wr3_sub`).
@@ -155,12 +159,13 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
   `bkw_ac`). Liefert ein WR 0 W oder `unavailable`, wird sein Pfeil und sein
   „Einspeisung“-Label **nicht** gezeichnet — auch nicht bei `show_all_arrows`
   (ein Abschalt-WR speist nichts ein). Der Split des Gesamtwerts auf beide
-  WRs rechnet mit Absolutwerten (`Math.abs`), da Kostal-AC negativ sein kann.
+  WRs rechnet mit Absolutwerten (`Math.abs`), da der AC-Wert negativ sein kann.
   Diese Logik ist bewusst NICHT per `fw()`-Dummy umschaltbar — gleiche Regel
   für jeden künftigen Pfeil, der von einer einzelnen Quelle abhängt.
 - **Neue Karte**: `box(x, y, w, h, lbl(...)-Zeilen)` — Reihenfolge beachten:
   Karten **vor** Pfeilen einfügen, damit Pfeile oben liegen.
-- **Neue Kennzahl in Fußzeile**: `svg += lbl(450, 498, '...')` bzw. Zeile 516.
+- **Neue Kennzahl in Fußzeile**: `svg += lbl(450, 498, '...')` im
+  Fußzeilen-Block (unten im `set hass()`).
 - **Sonne/Mond-Verhalten**: Block `if (sunAbove === false) {...} else {...}`
   im Himmel-Teil; Nacht-/Tag-Zweig respektieren.
 
@@ -168,6 +173,11 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
 
 - **Release-Notes-Dateien liegen im Unterordner `release_notes/`** (nicht im
   Repo-Root). Naming: `release_notes/release_notes_v<version>.md`.
+- Versions-Schema: `v<JJJJMMDD><Buchstabe>` (z. B. `v20261218d`). Bei jeder
+  Card-Änderung `PVC_VERSION` (Zeile 2) bumpen; der Bump muss im Release-Commit
+  liegen, bevor getaggt wird.
 - `gh release create v<version> --notes-file release_notes/release_notes_v<version>.md --title "..."`
+- Falls `gh` im Repo-Verzeichnis fehlschlägt (Git-Binär-Konflikt): Aufruf
+  außerhalb des Clones mit `--repo SkyBird1980/pv-flow-card`.
 - Vor dem Tag: `PVC_VERSION` bumpen, Tests laufen lassen, dann Commit + Tag +
   Push + `gh release create`.

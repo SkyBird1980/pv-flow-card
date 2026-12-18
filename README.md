@@ -2,7 +2,7 @@
 
 Eine animierte **Home-Assistant-Card** für den PV-Energiefluss: Dach-Sonnenstand,
 drehende Sonne oder Sternenhimmel, treibende Wolken, animierte Leistungspfeile
-zwischen PV, Wallbox/WR, Haus, Speicher und Netz — alles in einer SVG-Card,
+zwischen PV, WR, Haus, Speicher und Netz — alles in einer SVG-Card,
 ohne Abhängigkeiten (keine Chart-Bibliotheken, reines Vanilla-JS + SVG).
 
 ![PV Flow Card — Tagesansicht](screenshot.png)
@@ -30,7 +30,9 @@ ohne Abhängigkeiten (keine Chart-Bibliotheken, reines Vanilla-JS + SVG).
   - Speicher lädt (grün) / entlädt (violett), füllender Balken pulsiert
   - „Überschuss → Speicher“-Pfad für WR, der aus Eigenstrom lädt
 - **Kennzahlen**: SoC, Lade-/Entladeleistung, Spannungen/Frequenz am Netz,
-  Tageserträge, Autarkiequote
+  Tageserträge, Autarkiequote — die Speicher-Restkapazität (kWh) stammt
+  entweder direkt aus einer `battery_kwh`-Entität (falls gesetzt) oder wird
+  automatisch aus SoC × `battery_capacity_kwh` berechnet
 - **Klickbare Werte**: Klick auf einen Leistungswert (WR, Haus, Netz, Batterie,
   BKW oder eine PV-Box) öffnet den HA-Verlaufsdialog (More-Info-Popup) für die
   dazugehörige Entität — gleiches Verhalten wie bei HA-eigenen Karten. Auch die
@@ -38,8 +40,8 @@ ohne Abhängigkeiten (keine Chart-Bibliotheken, reines Vanilla-JS + SVG).
   einzeln klickbar. Werte ohne verfügbare Entität (nicht konfiguriert/offline)
   sind nicht klickbar
 - **Konfigurierbar**: Entitäts-IDs und Beschriftungen ohne Code-Änderung
-  per Card-Konfiguration (`entities:` / `labels:`) anpassbar — und seit
-  Version 2 auch über den **Konfigurations-Dialog** der Card (UI in HA). Im
+  per Card-Konfiguration (`entities:` / `labels:`) anpassbar — und über den
+  **Konfigurations-Dialog** der Card (UI in HA). Im
   Dialog lassen sich alle Entitäten-Felder direkt aus einer **Auswahlliste
   der in HA vorhandenen Entitäten** wählen (Autocomplete mit ID + freundlichem
   Namen) — pro Feld gefiltert auf die passenden Einheiten (Leistungsfelder
@@ -113,7 +115,7 @@ Zwei Wege, identisches Ergebnis:
      beim Verlassen des Feldes (Tab/Wechsel), per Enter oder Klick außerhalb
      des Dialogs übernommen; ein leeres Feld entfernt den Wert wieder aus
      der Config.
-2. **YAML direkt** (unten). Ohne Angabe gilt die jeweils linke Spalte (Default).
+2. **YAML direkt** (unten). Ohne Angabe gilt der jeweils dokumentierte Default.
    Explizit gesetzte `labels:`-Werte überschreiben immer die
    sprachabhängigen Defaults.
 
@@ -231,7 +233,7 @@ im `set hass()`-Code und lassen sich leicht verschieben.
 Die Datei ist bewusst in einem Stück gehalten (eine Klasse, ein `set hass()`-Setter,
 SVG-String-Konkatenation), damit sie gut von KI-Assistenten verstanden und
 geändert wird. Ein fertiger System-Prompt für solche Änderungen liegt in
-[`PROMPT.md`](PROMPT.md) — einfach in Claude, ChatGPT, OpenClaw o. Ä. einfügen
+[`PROMPT.md`](PROMPT.md) — einfach in Claude, ChatGPT, Hermes o. Ä. einfügen
 und die Datei anhängen.
 
 **Wichtigste Eigenheit:** Die Card rendert bei jedem `hass`-Update das komplette
