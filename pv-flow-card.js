@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261218b';
+const PVC_VERSION = '20261218c';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -19,6 +19,7 @@ const PVC_I18N = {
     chargeSurplus: 'Laden ← Überschuss',
     houseTitle: '🏠 Haus',
     houseSub: 'Verbrauch (geglättet)',
+    wrTitle: 'Haupt WR',
     bkwTitle: 'Balkonkraftwerk',
     gridTitle: 'Netz (KSEM)',
     batteryCapacity: '7,7 kWh',
@@ -27,7 +28,7 @@ const PVC_I18N = {
     footerAutarky: 'Autarkie heute ',
     footerPv: 'PV gesamt ',
     footerExport: 'Einspeisung heute ',
-    footerWr: 'Kostal heute ',
+    footerWr: 'Haupt-WR heute ',
     footerBkw: 'Balkonkraftwerk heute ',
   },
   en: {
@@ -42,6 +43,7 @@ const PVC_I18N = {
     chargeSurplus: 'Charge ← Surplus',
     houseTitle: '🏠 House',
     houseSub: 'Consumption (smoothed)',
+    wrTitle: 'Main WR',
     bkwTitle: 'Balcony PV',
     gridTitle: 'Grid (KSEM)',
     batteryCapacity: '7.7 kWh',
@@ -50,7 +52,7 @@ const PVC_I18N = {
     footerAutarky: 'Self-sufficiency today ',
     footerPv: 'PV total ',
     footerExport: 'Export today ',
-    footerWr: 'Kostal today ',
+    footerWr: 'Main WR today ',
     footerBkw: 'Balcony PV today ',
   },
 };
@@ -340,7 +342,7 @@ class PvFlowCard extends HTMLElement {
     const bkwH = 88 + Math.max(0, chLines.length - 1) * 11;
     svg += box(690, 90, 175, bkwH, bkwBox);
     // WR mittig unter der PV-2-Box (Mitte x=334)
-    svg += box(258, 212, 152, 64, lbl(334, 231, sl('wr_title', 'Kostal WR'), 13, sec) + lbl(334, 252, f(kAc) + ' W AC', 16, '', 700, mi('wr_ac')) + lbl(334, 268, 'DC ' + f(dcOst + dcWest) + ' W', 10, sec));
+    svg += box(258, 212, 152, 64, lbl(334, 231, sl('wr_title', T.wrTitle), 13, sec) + lbl(334, 252, f(kAc) + ' W AC', 16, '', 700, mi('wr_ac')) + lbl(334, 268, 'DC ' + f(dcOst + dcWest) + ' W', 10, sec));
     svg += box(540, 206, 160, 80, lbl(620, 226, sl('house_title', T.houseTitle), 13, sec) + lbl(620, 250, f(house) + ' W', 17, '', 700, mi('house')) + lbl(620, 268, sl('house_sub', T.houseSub), 10, sec));
 
     // Batterie mittig unter dem WR (x-Mitte 334, wie die WR-Box)
@@ -561,7 +563,7 @@ class PvFlowCardEditor extends HTMLElement {
       ],
       labels: [
         { cat: 'Haupt WR', items: [
-          this._lbl('wr_title', 'WR Titel', 'Kostal WR'),
+          this._lbl('wr_title', 'WR Titel', 'Haupt WR'),
           this._lbl('pv1_title', 'PV 1 Titel', 'PV 1'),
           this._lbl('pv1_sub', 'PV 1 Sub', '6,15 kWp'),
           this._lbl('pv2_title', 'PV 2 Titel', 'PV 2'),
@@ -589,7 +591,7 @@ class PvFlowCardEditor extends HTMLElement {
           this._lbl('footer_autarky', 'Fußzeile Autarkie', 'Autarkie heute '),
           this._lbl('footer_pv', 'Fußzeile PV', 'PV gesamt '),
           this._lbl('footer_export', 'Fußzeile Einspeisung', 'Einspeisung heute '),
-          this._lbl('footer_wr', 'Fußzeile WR', 'Kostal heute '),
+          this._lbl('footer_wr', 'Fußzeile WR', 'Haupt-WR heute '),
           this._lbl('footer_bkw', 'Fußzeile BKW', 'Balkonkraftwerk heute '),
         ] },
       ],
