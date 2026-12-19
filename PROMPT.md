@@ -342,8 +342,8 @@ fett + klickbar (more-info), wo in 8. aufgeführt.
 
 Optionale Blöcke: `ostOn`/`westOn`/`wr3On`/`wr4On` = `show_all_arrows` ODER
 die Entität ist in `cfg.entities` gesetzt. Titel-/Sub-Texte über `sl()`:
-`pv1_title` (Default `PV 1`), `pv2_title` (`PV 2`), `wr3_title` (Render-
-Default `PV 3`; Editor-Platzhalter weicht ab: `PV Süd`), `wr4_title`
+`pv1_title` (Default `PV 1`), `pv2_title` (`PV 2`), `wr3_title` (`PV 3`),
+`wr4_title`
 (`PV 4`), `wr_title` (`T.wrTitle`), `house_title`/`house_sub` (T-Werte),
 `bkw_title`/`bkw_sub`/`bkw_wp`, `grid_title` (T-Wert), `battery_label`
 (T-Wert), `pv1_sub`/`pv2_sub` (T-Werte), `wr3_sub`/`wr4_sub` (Default leer).
@@ -530,7 +530,7 @@ und `_lbl(key, label, dflt)`.
 
 **Label-Keys (Vollständig — 21):** `wr_title` (Haupt WR), `pv1_title`
 (PV 1), `pv1_sub` (6,15 kWp), `pv2_title` (PV 2), `pv2_sub` (6,15 kWp),
-`wr3_title` (PV Süd), `wr3_sub` (Hint `4,60 kWp`), `wr4_title` (PV 4),
+`wr3_title` (PV 3), `wr3_sub` (Hint `4,60 kWp`), `wr4_title` (PV 4),
 `wr4_sub` (Hint `4,60 kWp`), `battery_label` (Speicher), `bkw_title`
 (Balkonkraftwerk), `bkw_sub` (OpenDTU (Hoymiles)), `bkw_wp` (3× 430 Wp),
 `grid_title` (Netz (KSEM)), `house_title` (🏠 Haus), `house_sub`

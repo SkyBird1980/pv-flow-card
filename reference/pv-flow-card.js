@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261219h';
+const PVC_VERSION = '20261219i';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -647,7 +647,7 @@ class PvFlowCardEditor extends HTMLElement {
           this._lbl('pv1_sub', 'PV 1 Sub', '6,15 kWp'),
           this._lbl('pv2_title', 'PV 2 Titel', 'PV 2'),
           this._lbl('pv2_sub', 'PV 2 Sub', '6,15 kWp'),
-          this._lbl('wr3_title', 'PV 3 Titel', 'PV Süd'),
+          this._lbl('wr3_title', 'PV 3 Titel', 'PV 3'),
           this._lbl('wr3_sub', 'PV 3 Sub (kWp)', '', '4,60 kWp'),
           this._lbl('wr4_title', 'PV 4 Titel', 'PV 4'),
           this._lbl('wr4_sub', 'PV 4 Sub (kWp)', '', '4,60 kWp'),

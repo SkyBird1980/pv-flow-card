@@ -24,4 +24,4 @@ Repo-Root.
 
 ## Stand
 
-- Fassung: `PVC_VERSION = '20261219h'` (Commit `5a646f0`, 19.12.2026)
+- Fassung: `PVC_VERSION = '20261219i'` (19.12.2026, Tag `v20261219i`)
