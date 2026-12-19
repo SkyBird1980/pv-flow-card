@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261219i';
+const PVC_VERSION = '20261219j';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -17,7 +17,7 @@ const PVC_I18N = {
     gridImport: 'Bezug',
     gridExport: 'Einspeisung',
     chargeSurplus: 'Laden ← Überschuss',
-    houseTitle: '🏠 Haus',
+    houseTitle: 'Haus',
     houseSub: 'Verbrauch (geglättet)',
     wrTitle: 'Haupt WR',
     bkwTitle: 'Balkonkraftwerk',
@@ -25,6 +25,8 @@ const PVC_I18N = {
     batteryLabel: 'Speicher',
     pv1Sub: '6,15 kWp',
     pv2Sub: '6,15 kWp',
+    wr3Sub: '4,60 kWp',
+    wr4Sub: '4,60 kWp',
     footerAutarky: 'Autarkie heute ',
     footerPv: 'PV gesamt ',
     footerExport: 'Einspeisung heute ',
@@ -41,7 +43,7 @@ const PVC_I18N = {
     gridImport: 'Import',
     gridExport: 'Export',
     chargeSurplus: 'Charge ← Surplus',
-    houseTitle: '🏠 House',
+    houseTitle: 'House',
     houseSub: 'Consumption (smoothed)',
     wrTitle: 'Main WR',
     bkwTitle: 'Balcony PV',
@@ -49,6 +51,8 @@ const PVC_I18N = {
     batteryLabel: 'Battery',
     pv1Sub: '6.15 kWp',
     pv2Sub: '6.15 kWp',
+    wr3Sub: '4.60 kWp',
+    wr4Sub: '4.60 kWp',
     footerAutarky: 'Self-sufficiency today ',
     footerPv: 'PV total ',
     footerExport: 'Export today ',
@@ -385,13 +389,13 @@ class PvFlowCard extends HTMLElement {
     if (westOn) svg += box(266, 98, 136, 60, lbl(334, 118, sl('pv2_title', 'PV 2'), 13, sec) + lbl(334, 140, f(dcWest) + ' W', 17, '', 700, mi('pv_dc2')) + lbl(334, 153, sl('pv2_sub', T.pv2Sub), 10, sec));
     // Optionaler 4. String: unten links vom WR, gleicher Stil wie wr3 (Titel, DC-Wert, kWp)
     if (wr4On) {
-      const wr4Sub = sl('wr4_sub', '');
+      const wr4Sub = sl('wr4_sub', T.wr4Sub);
       svg += box(94, 300, 136, 60, lbl(162, 320, sl('wr4_title', 'PV 4'), 13, sec) + lbl(162, 342, f(wrDc4) + ' W', 17, '', 700, mi('wr_dc4')) + (wr4Sub ? lbl(162, 355, wr4Sub, 10, sec) : ''));
     }
     // PV-3-Box rechts (PV2/PV3 getauscht wie im Kodi-Addon v2.1.8):
     // optionaler Block, gleicher Stil wie die mittlere PV-Box
     if (wr3On) {
-      const wr3Sub = sl('wr3_sub', '');
+      const wr3Sub = sl('wr3_sub', T.wr3Sub);
       svg += box(430, 98, 140, 60, lbl(500, 118, sl('wr3_title', 'PV 3'), 13, sec) + lbl(500, 140, f(wrDc3) + ' W', 17, '', 700, mi('wr_dc3')) + (wr3Sub ? lbl(500, 153, wr3Sub, 10, sec) : ''));
     }
     // Nur belegte Kanäle anzeigen (verfügbare Entität UND Wert != 0); leere Kanäle entfallen
@@ -648,9 +652,9 @@ class PvFlowCardEditor extends HTMLElement {
           this._lbl('pv2_title', 'PV 2 Titel', 'PV 2'),
           this._lbl('pv2_sub', 'PV 2 Sub', '6,15 kWp'),
           this._lbl('wr3_title', 'PV 3 Titel', 'PV 3'),
-          this._lbl('wr3_sub', 'PV 3 Sub (kWp)', '', '4,60 kWp'),
+          this._lbl('wr3_sub', 'PV 3 Sub (kWp)', '4,60 kWp'),
           this._lbl('wr4_title', 'PV 4 Titel', 'PV 4'),
-          this._lbl('wr4_sub', 'PV 4 Sub (kWp)', '', '4,60 kWp'),
+          this._lbl('wr4_sub', 'PV 4 Sub (kWp)', '4,60 kWp'),
           this._lbl('battery_label', 'Batterie Label', 'Speicher'),
         ] },
         { cat: 'Balkonkraftwerk', items: [
@@ -662,7 +666,7 @@ class PvFlowCardEditor extends HTMLElement {
           this._lbl('grid_title', 'Netz Titel', 'Netz (KSEM)'),
         ] },
         { cat: 'Haus & Sonne', items: [
-          this._lbl('house_title', 'Haus Titel', '🏠 Haus'),
+          this._lbl('house_title', 'Haus Titel', 'Haus'),
           this._lbl('house_sub', 'Haus Sub', 'Verbrauch (geglättet)'),
         ] },
         { cat: 'Fußzeile', items: [

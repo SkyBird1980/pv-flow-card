@@ -179,9 +179,9 @@ labels:
   pv2_title: "Dach Südwest"            # PV 2 Titel, Default: "PV 2"
   pv2_sub: "5,98 kWp"                  # Default: "6,15 kWp"
   wr3_title: "PV Süd"                  # Default: "PV 3" (nur mit wr_dc3 sichtbar)
-  wr3_sub: "4,60 kWp"                  # Default: leer (Zeile wird ausgeblendet)
+  wr3_sub: "4,60 kWp"                  # Default: "4,60 kWp"
   wr4_title: "PV Nord"                 # Default: "PV 4" (nur mit wr_dc4 sichtbar)
-  wr4_sub: "3,20 kWp"                  # Default: leer (Zeile wird ausgeblendet)
+  wr4_sub: "3,20 kWp"                  # Default: "4,60 kWp"
   bkw_title: "Balkonkraftwerk"       # Default: "Balkonkraftwerk"
   bkw_sub: "Hoymiles (OpenDTU)"      # Default: "OpenDTU (Hoymiles)"
   bkw_wp: "2× 430 Wp"                # Default: "3× 430 Wp"
@@ -227,8 +227,8 @@ gesetzt ist.
 | `bkw_dc` | `sensor.opendtu_dc_power` | DC-Leistung der zweiten Anlage |
 | `wr_dc3` | *(kein Default — optional)* | 3. PV-String (DC); Block nur sichtbar wenn gesetzt |
 | `wr_dc4` | *(kein Default — optional)* | 4. PV-String (DC); Block unten links vom WR, nur sichtbar wenn gesetzt |
-| `wr3_title` / `wr3_sub` | *(Labels)* | Titel + kWp-Unterschrift des 3. Blocks (Default-Titel "PV 3"; z. B. Sub "4,60 kWp") |
-| `wr4_title` / `wr4_sub` | *(Labels)* | Titel + kWp-Unterschrift des 4. Blocks (Default-Titel "PV 4") |
+| `wr3_title` / `wr3_sub` | *(Labels)* | Titel + kWp-Unterschrift des 3. Blocks (Default-Titel "PV 3", Default-Sub "4,60 kWp") |
+| `wr4_title` / `wr4_sub` | *(Labels)* | Titel + kWp-Unterschrift des 4. Blocks (Default-Titel "PV 4", Default-Sub "4,60 kWp") |
 | `battery_power` | `sensor.wechselrichter_battery_power` | Speicher (<0 = lädt) |
 | `battery_soc` | `sensor.wechselrichter_battery_soc` | SoC in % |
 | `battery_kwh` | *(kein Default — optional)* | Rest-kWh-Entität; überschreibt die Berechnung SoC × `battery_capacity_kwh` |

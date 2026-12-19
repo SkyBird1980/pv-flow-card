@@ -233,13 +233,14 @@ Karten; neue Karten im Code VOR dem Pfeil-Block einfügen.
 | `gridImport` | Bezug | Import |
 | `gridExport` | Einspeisung | Export |
 | `chargeSurplus` | Laden ← Überschuss | Charge ← Surplus |
-| `houseTitle` | 🏠 Haus | 🏠 House |
+| `houseTitle` | Haus | House |
 | `houseSub` | Verbrauch (geglättet) | Consumption (smoothed) |
 | `wrTitle` | Haupt WR | Main WR |
 | `bkwTitle` | Balkonkraftwerk | Balcony PV |
 | `gridTitle` | Netz (KSEM) | Grid (KSEM) |
 | `batteryLabel` | Speicher | Battery |
 | `pv1Sub` / `pv2Sub` | 6,15 kWp | 6.15 kWp |
+| `wr3Sub` / `wr4Sub` | 4,60 kWp | 4.60 kWp |
 | `footerAutarky` | Autarkie heute␣ | Self-sufficiency today␣ |
 | `footerPv` | PV gesamt␣ | PV total␣ |
 | `footerExport` | Einspeisung heute␣ | Export today␣ |
@@ -332,8 +333,8 @@ fett + klickbar (more-info), wo in 8. aufgeführt.
 |---|---|---|
 | PV 1 (nur `ostOn`) | (90, 98, 140, 60) | Titel (160, 118, 13); Wert `… W` (160, 140, 17, fett, `pv_dc1`); Sub `pv1_sub` (160, 153, 10) |
 | PV 2 (nur `westOn`) | (266, 98, 136, 60) | wie PV 1 bei x=334, `pv_dc2` |
-| PV 3 (nur `wr3On`) | (430, 98, 140, 60) | wie PV 1 bei x=500, `wr_dc3`; Sub `wr3_sub` nur wenn nicht leer |
-| PV 4 (nur `wr4On`) | (94, 300, 136, 60) | wie PV 1 bei x=162, `wr_dc4`; Sub `wr4_sub` nur wenn nicht leer |
+| PV 3 (nur `wr3On`) | (430, 98, 140, 60) | wie PV 1 bei x=500, `wr_dc3`; Sub `wr3_sub` (Default `T.wr3Sub`) |
+| PV 4 (nur `wr4On`) | (94, 300, 136, 60) | wie PV 1 bei x=162, `wr_dc4`; Sub `wr4_sub` (Default `T.wr4Sub`) |
 | Haupt-WR | (258, 212, 152, 64) | Titel (334, 231, 13); Wert `… W AC` (334, 252, 16, fett, `wr_ac`); `DC … W` (334, 268, 10) — DC-Summe nur PV1+PV2 |
 | Haus | (540, 206, 160, 80) | Titel (620, 226, 13); Wert (620, 250, 17, fett, `house`); Sub (620, 268, 10) |
 | Balkonkraftwerk | (690, 90, 175, bkwH) | Titel (777, 106, 11, semifett); Sub `OpenDTU (Hoymiles)` (777, 122, 10); `… W AC` (777, 142, 15, fett, `bkw_ac`); Kanalzeilen ab y 157, Schritt 11, Größe 8.5; Wp-Zeile `3× 430 Wp` (777, chY+3, 9); `bkwH = 88 + max(0, Kanalzeilen − 1) * 11` |
@@ -346,7 +347,7 @@ die Entität ist in `cfg.entities` gesetzt. Titel-/Sub-Texte über `sl()`:
 `wr4_title`
 (`PV 4`), `wr_title` (`T.wrTitle`), `house_title`/`house_sub` (T-Werte),
 `bkw_title`/`bkw_sub`/`bkw_wp`, `grid_title` (T-Wert), `battery_label`
-(T-Wert), `pv1_sub`/`pv2_sub` (T-Werte), `wr3_sub`/`wr4_sub` (Default leer).
+(T-Wert), `pv1_sub`/`pv2_sub` (T-Werte), `wr3_sub`/`wr4_sub` (T-Werte `T.wr3Sub`/`T.wr4Sub`).
 
 ### 6.8 Pfeile (Vollständige Liste mit Gates)
 
@@ -530,10 +531,10 @@ und `_lbl(key, label, dflt)`.
 
 **Label-Keys (Vollständig — 21):** `wr_title` (Haupt WR), `pv1_title`
 (PV 1), `pv1_sub` (6,15 kWp), `pv2_title` (PV 2), `pv2_sub` (6,15 kWp),
-`wr3_title` (PV 3), `wr3_sub` (Hint `4,60 kWp`), `wr4_title` (PV 4),
-`wr4_sub` (Hint `4,60 kWp`), `battery_label` (Speicher), `bkw_title`
+`wr3_title` (PV 3), `wr3_sub` (Default `4,60 kWp`), `wr4_title` (PV 4),
+`wr4_sub` (Default `4,60 kWp`), `battery_label` (Speicher), `bkw_title`
 (Balkonkraftwerk), `bkw_sub` (OpenDTU (Hoymiles)), `bkw_wp` (3× 430 Wp),
-`grid_title` (Netz (KSEM)), `house_title` (🏠 Haus), `house_sub`
+`grid_title` (Netz (KSEM)), `house_title` (Haus), `house_sub`
 (Verbrauch (geglättet)), `footer_autarky`, `footer_pv`, `footer_export`,
 `footer_wr`, `footer_bkw` (alle mit Schluss-Leerzeichen, siehe 6.5).
 
