@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261219g';
+const PVC_VERSION = '20261219h';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -723,7 +723,7 @@ class PvFlowCardEditor extends HTMLElement {
       const want = has ? String(stored) : '';
       if (inp.value !== want) inp.value = want;
     }
-    // Checkboxen mitfuehren (grid_invert / show_all_arrows / footer)
+    // Checkboxen mitfuehren (grid_invert / show_all_arrows / footer / show_sun_path)
     const boxes = {
       grid_invert: cfg.grid_invert === true,
       show_all_arrows: cfg.show_all_arrows === true,
@@ -974,6 +974,7 @@ class PvFlowCardEditor extends HTMLElement {
         if (opt === 'grid_invert') { if (t.checked) this._ecSet(this._config, ['grid_invert'], true); else this._ecDel(this._config, ['grid_invert']); }
         if (opt === 'show_all_arrows') { if (t.checked) this._ecSet(this._config, ['show_all_arrows'], true); else this._ecDel(this._config, ['show_all_arrows']); }
         if (opt === 'footer') { if (t.checked) this._ecDel(this._config, ['footer']); else this._ecSet(this._config, ['footer'], false); }
+        if (opt === 'show_sun_path') { if (t.checked) this._ecDel(this._config, ['show_sun_path']); else this._ecSet(this._config, ['show_sun_path'], false); }
         this._fire();
         return;
       }
