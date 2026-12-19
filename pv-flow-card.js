@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261219a';
+const PVC_VERSION = '20261219b';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -719,10 +719,11 @@ class PvFlowCardEditor extends HTMLElement {
   // ---- Entitaets-Auswahlliste (touch-tauglich) ----
   // Tap aufs Feld oeffnet die Liste (auf die Feld-Kandidaten gefiltert),
   // Tippen verfeinert, Tap auf einen Eintrag uebernimmt die Entity-ID sofort.
-  // Pfeiltasten/Enter/Escape steuern zusaetzlich. focusout schliesst die
-  // Liste mit leichter Verzoegerung: beim Tap auf einen Eintrag feuert blur
-  // VOR dem click - ein sofortiges Schliessen wuerde den Tap ungueltig
-  // machen (gerade auf Touch-Geraeten der eigentliche Bug).
+  // Pfeiltasten/Enter/Escape steuern zusaetzlich. Die Liste schliesst nicht
+  // bei blur/focusout (beim Tap feuert blur VOR dem click; ein verzoegertes
+  // Schliessen liess Taps auf langsamen Geraeten verfehlen und unterbrach
+  // Scroll-Gesten), sondern nur durch: Tap ausserhalb, Fokus auf ein anderes
+  // Element, Auswahl selbst, Escape.
 
   _openEntDrop(inp) {
     this._closeEntDrops();
@@ -731,7 +732,6 @@ class PvFlowCardEditor extends HTMLElement {
   }
 
   _closeEntDrops() {
-    if (this._dropCloseTimer) { clearTimeout(this._dropCloseTimer); this._dropCloseTimer = null; }
     this._entOpenFor = null;
     this._entSel = -1;
     for (const d of this.querySelectorAll('.pvc-drop')) { d.style.display = 'none'; d.innerHTML = ''; }
@@ -936,27 +936,20 @@ class PvFlowCardEditor extends HTMLElement {
       this._commitText(t);
     };
     // Tap auf ein Entitaets-Feld oeffnet dessen Auswahlliste (funktioniert
-    // auch per Touch); Fokus auf etwas anderes schliesst sie wieder.
-    // focusin/focusout per addEventListener: die on*-Varianten sind fuer
-    // diese Events nicht ueberall verdrahtet (in jsdom gar nicht).
+    // auch per Touch); Fokus auf ein anderes Element schliesst sie wieder.
+    // focusin per addEventListener: die on*-Variante ist fuer dieses Event
+    // nicht ueberall verdrahtet (in jsdom gar nicht).
+    // Bewusst KEIN Schliessen bei blur/focusout: beim Tap auf einen Eintrag
+    // feuert blur vor dem click - ein Schliessen hier (auch verzoegert) liess
+    // den Tap auf langsamen Geraeten verfehlen und unterbrach Scroll-Gesten.
+    // Geschlossen wird nur per Tap ausserhalb (pointerdown unten), Fokus-
+    // wechsel (unten), Auswahl oder Escape.
     this._focusinH = (e) => {
       const t = e.target;
       if (t.tagName === 'INPUT' && t.type === 'text' && t.getAttribute('data-ent')) this._openEntDrop(t);
       else this._closeEntDrops();
     };
     this.addEventListener('focusin', this._focusinH);
-    // Schliessen bei Fokusverlust mit Verzoegerung, damit der Tap auf einen
-    // Listeneintrag den Click noch erreicht (blur feuert vor dem click).
-    this._focusoutH = (e) => {
-      const t = e.target;
-      if (!(t.tagName === 'INPUT' && t.type === 'text' && t.getAttribute('data-ent'))) return;
-      if (this._dropCloseTimer) clearTimeout(this._dropCloseTimer);
-      this._dropCloseTimer = setTimeout(() => {
-        this._dropCloseTimer = null;
-        if (this._entOpenFor === t) this._closeEntDrops();
-      }, 400);
-    };
-    this.addEventListener('focusout', this._focusoutH);
     // Tap/Klick auf einen Listeneintrag uebernimmt die Entity sofort.
     this.onclick = (e) => {
       const it = e.target.closest ? e.target.closest('.pvc-di') : null;
@@ -994,9 +987,7 @@ class PvFlowCardEditor extends HTMLElement {
 
   disconnectedCallback() {
     if (this._outsideCommit) document.removeEventListener('pointerdown', this._outsideCommit, true);
-    if (this._dropCloseTimer) { clearTimeout(this._dropCloseTimer); this._dropCloseTimer = null; }
     if (this._focusinH) { this.removeEventListener('focusin', this._focusinH); this._focusinH = null; }
-    if (this._focusoutH) { this.removeEventListener('focusout', this._focusoutH); this._focusoutH = null; }
   }
 }
 if (!customElements.get('pv-flow-card')) customElements.define('pv-flow-card', PvFlowCard);

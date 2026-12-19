@@ -76,8 +76,12 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    die Kandidaten `this._entOptions[key]` aus `hass.states`; das Feld
    trägt `data-ent="1"`, darunter liegt ein `.pvc-drop`-Container.
    Steuerung: `_openEntDrop`/`_renderEntDrop`/`_selectEntItem` (focusin
-   öffnet, Tippen filtert, Tap übernimmt + commitet sofort; focusout
-   schließt mit Verzögerung, damit der Tap den Click noch erreicht).
+   öffnet, Tippen filtert, Tap übernimmt + commitet sofort). Geschlossen
+   wird nur per Tap außerhalb, Fokuswechsel, Auswahl oder Escape —
+   bewusst NICHT bei blur/focusout: blur feuert vor dem click, und ein
+   verzoegertes Schliessen liess Taps auf langsamen Touch-Geraeten
+   verfehlen und unterbrach Scroll-Gesten in der Liste (Bug v20261219a
+   auf Android-Tablet).
    Filtermassgeblich sind die
    pro Feld in `_defs()` hinterlegten `units` (erlaubte
    `unit_of_measurement`, z. B. Leistungsfelder nur W/kW) bzw. `domain`
