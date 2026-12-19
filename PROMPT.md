@@ -76,7 +76,12 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    die Kandidaten `this._entOptions[key]` aus `hass.states`; das Feld
    trägt `data-ent="1"`, darunter liegt ein `.pvc-drop`-Container.
    Steuerung: `_openEntDrop`/`_renderEntDrop`/`_selectEntItem` (focusin
-   öffnet, Tippen filtert, Tap übernimmt + commitet sofort). Geschlossen
+   öffnet, Tippen filtert). Die Übernahme läuft primär über
+   `pointerdown`/`pointerup` mit Bewegungs-Schwelle (≤ 10 px = Tap →
+   übernehmen, > 10 px bzw. `pointercancel` = Scrollgeste → nicht);
+   `click` ist nur Fallback mit Dedupe — Android unterdrückt click auf
+   scrollbaren Containern bzw. bei offener Tastatur teils (Bug
+   v20261219b auf Android-Tablet). Geschlossen
    wird nur per Tap außerhalb, Fokuswechsel, Auswahl oder Escape —
    bewusst NICHT bei blur/focusout: blur feuert vor dem click, und ein
    verzoegertes Schliessen liess Taps auf langsamen Touch-Geraeten

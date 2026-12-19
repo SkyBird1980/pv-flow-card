@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261219b';
+const PVC_VERSION = '20261219c';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -951,13 +951,42 @@ class PvFlowCardEditor extends HTMLElement {
     };
     this.addEventListener('focusin', this._focusinH);
     // Tap/Klick auf einen Listeneintrag uebernimmt die Entity sofort.
-    this.onclick = (e) => {
-      const it = e.target.closest ? e.target.closest('.pvc-di') : null;
-      if (!it) return;
+    // Primaer ueber pointerdown/pointerup mit Bewegungs-Schwelle: Android
+    // unterdrueckt den click auf Items in scrollbaren Containern bzw. bei
+    // offenem Tastatur-Layout teils zuverlaessig - pointer-Events feuern
+    // hier aber sauber (Scrollgeste => pointercancel bzw. Bewegung > 10px).
+    // Der click-Handler bleibt Fallback fuer Browser ohne Pointer-Events
+    // (Dedupe ueber _lastSelAt).
+    const dropItemOf = (t) => (t && t.closest ? t.closest('.pvc-di') : null);
+    const pickFrom = (it) => {
       const drop = it.parentElement;
       const inp = this.querySelector('input[data-kind="entities"][data-key="' + drop.getAttribute('data-for') + '"]');
-      if (inp) this._selectEntItem(inp, it);
+      if (inp) { this._selectEntItem(inp, it); this._lastSelAt = Date.now(); }
     };
+    this._dropPdH = (e) => {
+      this._pdItem = dropItemOf(e.target);
+      this._pdX = e.clientX; this._pdY = e.clientY;
+    };
+    this._dropPmH = (e) => {
+      if (this._pdItem && (Math.abs(e.clientX - this._pdX) > 10 || Math.abs(e.clientY - this._pdY) > 10)) this._pdItem = null;
+    };
+    this._dropPuH = (e) => {
+      const it = this._pdItem;
+      this._pdItem = null;
+      if (!it || dropItemOf(e.target) !== it) return;
+      pickFrom(it);
+    };
+    this._dropPcH = () => { this._pdItem = null; };
+    this.addEventListener('pointerdown', this._dropPdH);
+    this.addEventListener('pointermove', this._dropPmH);
+    this.addEventListener('pointerup', this._dropPuH);
+    this.addEventListener('pointercancel', this._dropPcH);
+    this._dropClkH = (e) => {
+      if (Date.now() - (this._lastSelAt || 0) < 600) return; // schon per pointerup ueberommen
+      const it = dropItemOf(e.target);
+      if (it) pickFrom(it);
+    };
+    this.addEventListener('click', this._dropClkH);
     // Sicherheitsnetz fuer Browser, die Buttons beim Klick nicht fokussieren
     // (dann gibt es kein blur/change): Ein Klick ausserhalb des Editors nimmt
     // offene Eingaben mit ueber, damit der Speichern-Button sie nicht verliert.
@@ -988,6 +1017,9 @@ class PvFlowCardEditor extends HTMLElement {
   disconnectedCallback() {
     if (this._outsideCommit) document.removeEventListener('pointerdown', this._outsideCommit, true);
     if (this._focusinH) { this.removeEventListener('focusin', this._focusinH); this._focusinH = null; }
+    for (const [ev, key] of [['pointerdown', '_dropPdH'], ['pointermove', '_dropPmH'], ['pointerup', '_dropPuH'], ['pointercancel', '_dropPcH'], ['click', '_dropClkH']]) {
+      if (this[key]) { this.removeEventListener(ev, this[key]); this[key] = null; }
+    }
   }
 }
 if (!customElements.get('pv-flow-card')) customElements.define('pv-flow-card', PvFlowCard);
