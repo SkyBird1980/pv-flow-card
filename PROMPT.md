@@ -45,6 +45,14 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    für sowas. Jeder Pfeil behält seinen Phasenversatz bei
    (`data-ph`, deterministisch aus der Geometrie), damit Pfeile untereinander
    versetzt laufen und bei Re-Renders nicht synchron zurückspringen.
+   **Nie live Wert-dependente Parameter in die Phase einrechnen** (früherer
+   Bug: `data-ph` enthielt `+ w*3` und `data-dur` folgte dem Leistungswert —
+   bei jeder Wertänderung sprang die Pfeil-Phase zurück/vor). Regel:
+   Animations-Parameter die sich mit den Werten ändern (`data-dur`) dürfen
+   die Position nicht direkt skalieren — der Dash-Offset wird deshalb pro
+   Pfeil **integriert** (`_flowAcc[Schlüssel] += dt * 22/dur`, Schlüssel =
+   Geometrie in `data-k`) statt aus globaler Zeit zu berechnen. Nur die
+   Geschwindigkeit darf mit dem Wert wechseln, nie die Position.
    **Wichtig — optionale Szenen-Elemente:** Sonne und Wolken existieren nur
    zu bestimmten Tageszeiten. Der Animations-Loop darf NICHT nur von ihnen
    abhängen (Pfeile müssen den Loop starten, auch wenn nachts keine Sonne
