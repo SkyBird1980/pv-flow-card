@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261219f';
+const PVC_VERSION = '20261219g';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -55,6 +55,45 @@ const PVC_I18N = {
     footerWr: 'Main WR today ',
     footerBkw: 'Balcony PV today ',
   },
+};
+
+// ---- Sonnen-Physik + Abbildung (Sonnenlauf-Bogen; Formeln wie das
+// ---- Screensaver-Chart, chart.py: Deklination + Stundenwinkel) ----
+const PVC_DEG = Math.PI / 180;
+// Sonnen-Deklination in Grad (grobe Formel, +-0.3 Grad)
+const pvcDeclination = (dayOfYear) => 23.44 * Math.sin(PVC_DEG * 360.0 * (284 + dayOfYear) / 365.0);
+// Echter Sonnenstand (elev, azim) fuer lokale Dezimalstunden; Azimut:
+// 0=Nord, 90=Ost, 180=Sued, 270=West (HA-Konvention). Die Laengengrad-
+// Korrektur der wahren Ortszeit fehlt absichtlich (Bahn passt zur Uhrzeit).
+const pvcElevAzim = (lat, lon, dayOfYear, hour) => {
+  const d = pvcDeclination(dayOfYear) * PVC_DEG;
+  const la = lat * PVC_DEG;
+  const ha = 15.0 * (hour - 12.0) * PVC_DEG;
+  let sinE = Math.sin(la) * Math.sin(d) + Math.cos(la) * Math.cos(d) * Math.cos(ha);
+  sinE = Math.max(-1, Math.min(1, sinE));
+  const elev = Math.asin(sinE) / PVC_DEG;
+  const azS = Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(la) - Math.tan(d) * Math.cos(la));
+  return [elev, (180.0 + azS / PVC_DEG) % 360.0];
+};
+// Heutige Sonnenbahn: Punkte [elev, azim] mit elev > 0, 5-Minuten-Schritte
+const pvcSunPath = (lat, lon, dayOfYear) => {
+  const pts = [];
+  for (let m = 0; m < 24 * 60; m += 5) {
+    const p = pvcElevAzim(lat, lon, dayOfYear, m / 60.0);
+    if (p[0] > 0) pts.push(p);
+  }
+  return pts;
+};
+// Sonnen-Abbildung (viewBox 900x528, Himmel y 0..116) — NICHT hart umbauen:
+// Sonne UND Sonnenlauf-Bogen rechnen hiermit, damit die Sonne exakt auf der
+// Bahn liegt. x: Azimut 90 (Ost) -> 40 bis 270 (West) -> 860 (Strahlen r=36
+// bleiben im Himmel); KEIN >300-Folding (sonst klemmt der Sommer-Sonnenunter-
+// gang links fest). y: Elev 0..90 -> 52..24 mit sqrt-Skala, damit die tiefe
+// Wintersonne noch sichtbar auf- und absteigt.
+const pvcSunXY = (elev, azim) => {
+  const fx = Math.max(0, Math.min(1, (azim - 90) / 180));
+  const fy = Math.max(0, Math.min(1, elev / 90));
+  return [40 + fx * 820, 52 - Math.sqrt(fy) * 28];
 };
 
 class PvFlowCard extends HTMLElement {
@@ -194,22 +233,31 @@ class PvFlowCard extends HTMLElement {
     const lbl = (x, y, t, size, fill, weight, ent) => '<text' + miAttr(ent) + ' x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + ((size || 12) * 1.35) + '"' + (weight ? ' font-weight="' + weight + '"' : '') + ' style="fill:' + (fill || 'var(--primary-text-color)') + '">' + t + '</text>';
 
     let svg = '';
-    // Sonne: Position nach aktuellem Sonnenstand (sun.sun), Fallback über Uhrzeit
+    // Sonne: Position nach aktuellem Sonnenstand (sun.sun). Fallback-Stufen:
+    // (1) Sonnen-Physik aus zone.home + Uhrzeit (gleiche Formeln wie der
+    //     Sonnenlauf-Bogen), (2) reine Uhrzeit-Naeherung. Der Sonnenlauf-Bogen
+    //     (show_sun_path) nutzt dieselbe Abbildung (pvcSunXY) — die Sonne liegt
+    //     damit auf der gezeichneten Bahn.
     const se = h.states[eid('sun')] || h.states['sun.sun'];
+    const zone = h.states['zone.home'];
+    const zoneLat = zone && typeof zone.attributes.latitude === 'number' ? zone.attributes.latitude : null;
+    const zoneLon = zone && typeof zone.attributes.longitude === 'number' ? zone.attributes.longitude : null;
+    const now2 = new Date();
+    const dayOfYear = Math.ceil((now2 - new Date(now2.getFullYear(), 0, 0)) / 86400000);
     let sunX = 450, sunY = 52, sunAbove = null;
     if (se && typeof se.attributes.elevation === 'number') {
       sunAbove = se.attributes.elevation > 0;
-      let az = se.attributes.azimuth; if (az > 300) az -= 360;
-      // Bogen: links der Ost-Karte (x>=50) bis rechts der West-Karte (x<=570);
-      // y max 52, damit Strahlen (r=34) die Kartenkanten (ab y~90) nicht beruehren
-      sunX = Math.max(50, Math.min(570, 50 + (az - 90) * (520 / 180)));
-      sunY = Math.max(24, Math.min(52, 52 - se.attributes.elevation * 0.31));
+      [sunX, sunY] = pvcSunXY(se.attributes.elevation, se.attributes.azimuth);
+    } else if (zoneLat !== null && zoneLon !== null) {
+      const t = now2.getHours() + now2.getMinutes() / 60;
+      const [el2, az2] = pvcElevAzim(zoneLat, zoneLon, dayOfYear, t);
+      sunAbove = el2 > 0;
+      [sunX, sunY] = pvcSunXY(el2, az2);
     } else {
-      const now2 = new Date();
       const t = now2.getHours() + now2.getMinutes() / 60;
       const frac = (t - 7.5) / 9; // Fallback: ca. 07:30–16:30
       sunAbove = frac > 0 && frac < 1;
-      sunX = Math.max(50, Math.min(570, 50 + frac * 520));
+      sunX = Math.max(40, Math.min(860, 40 + frac * 820));
       sunY = Math.max(24, Math.min(52, 52 - Math.sin(Math.max(0, Math.min(1, frac)) * Math.PI) * 28));
     }
     const sunOn = pvDc > 30 && sunAbove !== false;
@@ -236,6 +284,22 @@ class PvFlowCard extends HTMLElement {
       svg += cloud(240, 46, 1);
       svg += cloud(520, 30, 0.8);
       svg += cloud(790, 52, 0.65);
+    }
+    // Sonnenlauf-Bogen (Option show_sun_path, Standard an): die heutige
+    // Sonnenbahn als gestrichelte Linie — berechnet aus zone.home (Breite/
+    // Laenge) + heutigem Datum mit derselben Physik und Abbildung wie die
+    // Sonne (pvcSunPath/pvcSunXY). Tag: dunkelgraue, Nacht: helle Striche.
+    if (cfg.show_sun_path !== false && zoneLat !== null && zoneLon !== null) {
+      const pathPts = pvcSunPath(zoneLat, zoneLon, dayOfYear);
+      if (pathPts.length > 1) {
+        let dPath = '';
+        for (let i = 0; i < pathPts.length; i++) {
+          const xy = pvcSunXY(pathPts[i][0], pathPts[i][1]);
+          dPath += (i === 0 ? 'M' : 'L') + xy[0].toFixed(1) + ' ' + xy[1].toFixed(1);
+        }
+        svg += '<path d="' + dPath + '" fill="none" stroke="' + (isNight ? '#cbd5e1' : '#334155') +
+          '" stroke-opacity="' + (isNight ? '0.45' : '0.5') + '" stroke-width="1.5" stroke-dasharray="7 5"/>';
+      }
     }
     if (sunAbove === false) {
       // Nacht: Sonne inkl. Strahlen komplett aus, Halbmond mit Gesicht oben mittig
@@ -664,6 +728,7 @@ class PvFlowCardEditor extends HTMLElement {
       grid_invert: cfg.grid_invert === true,
       show_all_arrows: cfg.show_all_arrows === true,
       footer: cfg.footer !== false,
+      show_sun_path: cfg.show_sun_path !== false,
     };
     for (const cb of this.querySelectorAll('input[type=checkbox][data-opt]')) {
       const opt = cb.getAttribute('data-opt');
@@ -866,7 +931,8 @@ class PvFlowCardEditor extends HTMLElement {
         '<input type="number" data-opt="battery_capacity_kwh" step="0.1" min="0" placeholder="z. B. 7,7" style="width:100px;padding:6px 8px;border:1px solid var(--divider-color);border-radius:6px;background:var(--card-background-color);color:var(--primary-text-color)" value="' + (cfg.battery_capacity_kwh != null ? cfg.battery_capacity_kwh : '') + '"></label>' +
       '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="grid_invert"' + (cfg.grid_invert === true ? ' checked' : '') + '> Netz-Vorzeichen umdrehen (grid_invert)</label>' +
       '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="show_all_arrows"' + (cfg.show_all_arrows === true ? ' checked' : '') + '> Alle Pfeile dauerhaft einblenden (Debug)</label>' +
-      '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="footer"' + (cfg.footer !== false ? ' checked' : '') + '> Fußzeile anzeigen</label>'
+      '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="footer"' + (cfg.footer !== false ? ' checked' : '') + '> Fußzeile anzeigen</label>' +
+      '<label style="display:flex;align-items:center;gap:8px;margin:4px 0"><input type="checkbox" data-opt="show_sun_path"' + (cfg.show_sun_path !== false ? ' checked' : '') + '> Sonnenlauf-Bogen anzeigen</label>'
     );
     // Entities/Labels: nach Wechselrichter-Kategorie gruppiert
     let entHtml = '';

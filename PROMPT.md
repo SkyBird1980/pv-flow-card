@@ -72,7 +72,8 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    nicht hart verdrahten — so bleibt die Card ohne Code-Änderung anpassbar.
    Weitere Config-Optionen: `grid_invert` (Netz-Vorzeichen), `show_all_arrows`
    (Debug: alle bedingten Pfeile dauerhaft zeigen), `footer: false`
-   (Fußzeile aus), `language` (Textsprache `de` (Standard) oder `en`),
+   (Fußzeile aus), `show_sun_path: false` (Sonnenlauf-Bogen aus), `language`
+   (Textsprache `de` (Standard) oder `en`),
    `aspect` (Seitenverhältnis), `width` (z. B. `"75%"`) und `max_width`
    (Breite px), `battery_capacity_kwh` (Gesamtkapazität Speicher in kWh —
    daraus wird die angezeigte Rest-kWh als SoC × Kapazität berechnet, sofern
@@ -135,7 +136,14 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
     rAF via `.pvc-spin`) liegt unter dem stillstehenden Körper mit Gesicht
     (`PVC_SUN_BODY_B64`). Bei Umbauten beide Ebenen und deren Opazität
     (Tag/Nacht) konsistent halten.
-11. **Klickbare Werte → HA-Verlaufsdialog (more-info):** Wert-Labels koennen
+11. **Sonnen-Abbildung ist zentral:** Sonne UND Sonnenlauf-Bogen rechnen über
+    `pvcSunXY(elev, azim)` (x: Azimut 90–270° → 40–860, OHNE >300°-Folding —
+    der knotet den Sommer-Sonnenuntergang ein; y: Elevation 0–90° → 52–24 mit
+    sqrt-Skala, damit die tiefe Wintersonne sichtbar steigt). Bahn-Physik:
+    `pvcElevAzim`/`pvcSunPath` (Deklination + Stundenwinkel, Formeln wie das
+    Screensaver-`chart.py`), Breite/Länge aus `zone.home`. Nie separate
+    Koordinatenformeln erfinden — die Sonne muss auf dem Bogen liegen.
+12. **Klickbare Werte → HA-Verlaufsdialog (more-info):** Wert-Labels koennen
     eine Entitäts-Referenz tragen, damit ein Klick den HA-Standard-More-Info-
     Dialog (Verlaufsdiagramm) fuer die Entität oeffnet — gleiches Verhalten wie
     HA-eigene Karten. Mechanik:

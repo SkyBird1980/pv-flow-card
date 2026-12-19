@@ -21,6 +21,9 @@ ohne Abhängigkeiten (keine Chart-Bibliotheken, reines Vanilla-JS + SVG).
   Sternenhimmel mit funkelnden Sternen und Halbmond mit Gesicht nachts
 - **Sonne** positioniert sich nach `sun.sun` (Elevation/Azimut) und dreht langsam,
   wenn PV aktiv ist; Rotation überlebt Card-Re-Renders (requestAnimationFrame)
+- **Sonnenlauf-Bogen** (Standard an, `show_sun_path: false` blendet ihn aus):
+  die heutige Sonnenbahn als gestrichelte Linie — berechnet aus `zone.home`
+  (Breite/Länge) und dem heutigen Datum; die Sonne liegt exakt auf der Bahn
 - **Wolken** treiben dauerhaft von links nach rechts und kommen links wieder von vorne an
 - **Animierte Pfeile** (Dash-Animation) für jede Leistungsrichtung, Geschwindigkeit
   skaliert mit der Leistung:
@@ -108,6 +111,7 @@ type: custom:pv-flow-card
 # grid_invert: true        # Vorzeichen des Netz-Sensors umdrehen
 # show_all_arrows: true    # Debug: alle Pfeile dauerhaft einblenden
 # footer: false        # Fußzeile (Autarkie/Erzeugte/Zeit) ausblenden
+# show_sun_path: false # Sonnenlauf-Bogen (Tagesbahn der Sonne) ausblenden
 # battery_capacity_kwh: 7.7  # Gesamtkapazität Speicher (kWh); Rest-kWh = SoC × Kapazität
 # aspect: 1.7          # Seitenverhältnis (Breite/Höhe); Standard ~1.7 (900x528)
 # max_width: 700       # maximale Kartenbreite in px
@@ -137,6 +141,7 @@ language: en                  # Optional: de (Standard) oder en
 grid_invert: true
 show_all_arrows: true
 footer: false
+show_sun_path: true
 battery_capacity_kwh: 7.7         # Gesamtkapazität Speicher (kWh); Rest-kWh = SoC × Kapazität
 aspect: 1.7
 max_width: 700
