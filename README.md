@@ -73,6 +73,17 @@ ohne Abhängigkeiten (keine Chart-Bibliotheken, reines Vanilla-JS + SVG).
 
 Updates können anschließend bequem über den Marktplatz eingespielt werden.
 
+**Falls nach einem Update die alte Version weitergeladen wird:** Der
+HA-Service-Worker speichert die Card-Datei bis zu 24 Stunden cache-first —
+ein normaler Reload (Strg+F5) umgeht das nicht. Abhilfe:
+- **PC-Browser:** F12 → Anwendung (Application) → Storage → „Website-Daten
+  löschen" (oder beim Service Worker „Bypass for network" aktivieren und
+  neu laden)
+- **HA-Companion-App (Android):** Einstellungen → Apps → Home Assistant →
+  Speicher → **Cache leeren** (nicht „Daten löschen" — das meldet ab)
+- **Nachweis:** In der Browser-Konsole `pvFlowCardVersion` eingeben — die
+  angezeigte Version muss dem Release entsprechen.
+
 *Die Card ist bewusst nicht in den offiziellen Standard-Katalogen gelistet
 (einzelne Custom-Card, kein Add-on/Integration) — deshalb Installation über
 ein benutzerdefiniertes Repository. Die `hacs.json` im Repo-Root bleibt

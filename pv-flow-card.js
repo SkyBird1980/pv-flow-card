@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261219c';
+const PVC_VERSION = '20261219d';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -783,7 +783,8 @@ class PvFlowCardEditor extends HTMLElement {
     if (!this._draft) this._draft = new Set();
     this._draft.add(inp);
     this._commitText(inp); // schreibt den Wert sofort in die Config
-    inp.focus();
+    // Bewusst KEIN inp.focus(): der Fokuswechsel wuerde focusin feuern und
+    // die Liste direkt wieder oeffnen (Reopen-Bug).
   }
 
   _moveEntSel(dir) {
