@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261219d';
+const PVC_VERSION = '20261219e';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -961,6 +961,7 @@ class PvFlowCardEditor extends HTMLElement {
     const dropItemOf = (t) => (t && t.closest ? t.closest('.pvc-di') : null);
     const pickFrom = (it) => {
       const drop = it.parentElement;
+      if (!drop) return; // Item inzwischen detached (Schutz)
       const inp = this.querySelector('input[data-kind="entities"][data-key="' + drop.getAttribute('data-for') + '"]');
       if (inp) { this._selectEntItem(inp, it); this._lastSelAt = Date.now(); }
     };
@@ -992,7 +993,14 @@ class PvFlowCardEditor extends HTMLElement {
     // (dann gibt es kein blur/change): Ein Klick ausserhalb des Editors nimmt
     // offene Eingaben mit ueber, damit der Speichern-Button sie nicht verliert.
     this._outsideCommit = (e) => {
-      if (this.contains(e.target)) return;
+      // In HA liegt der Editor in einem Shadow-Root: am document-Listener ist
+      // e.target auf den Shadow-Host retargeted, und this.contains(host) ist
+      // false - das wuerde bei JEDEM Tap inside den Editor die offene Liste
+      // schliessen (Item detachen) und die Item-Uebernahme unmoeglich machen.
+      // composedPath() liefert den echten Pfad ueber die Shadow-Grenze.
+      const path = e.composedPath ? e.composedPath() : null;
+      const inside = (path && path.length) ? path.indexOf(this) !== -1 : this.contains(e.target);
+      if (inside) return;
       this._closeEntDrops();
       if (!this._draft || this._draft.size === 0) return;
       for (const t of Array.from(this._draft)) this._commitText(t);
