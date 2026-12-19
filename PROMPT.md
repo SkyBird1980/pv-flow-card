@@ -69,10 +69,16 @@ Prompt vollständig, bevor du Code anfasst, und halte dich an die Regeln.
    (Breite px), `battery_capacity_kwh` (Gesamtkapazität Speicher in kWh —
    daraus wird die angezeigte Rest-kWh als SoC × Kapazität berechnet, sofern
    keine eigene `battery_kwh`-Entität gesetzt ist; diese hat Vorrang).
-   Entitäten-Felder im Editor bekommen zusaetzlich eine **Autocomplete-
-   Auswahlliste**, gefiltert pro Feld (`set hass(h)`-Setter im Editor baut
-   pro Feld eine eigene `<datalist id="pvc-ent-<key>">` aus `hass.states`;
-   die Inputs tragen `list="pvc-ent-<key>"`). Filtermassgeblich sind die
+   Entitäten-Felder im Editor bekommen zusaetzlich eine **eigene
+   Touch-Auswahlliste** (kein natives `<datalist>` — Android Chrome und
+   iOS Safari zeigen deren Dropdown nicht, auf Tablets wäre die Auswahl
+   sonst unbenutzbar). Der `set hass(h)`-Setter im Editor baut pro Feld
+   die Kandidaten `this._entOptions[key]` aus `hass.states`; das Feld
+   trägt `data-ent="1"`, darunter liegt ein `.pvc-drop`-Container.
+   Steuerung: `_openEntDrop`/`_renderEntDrop`/`_selectEntItem` (focusin
+   öffnet, Tippen filtert, Tap übernimmt + commitet sofort; focusout
+   schließt mit Verzögerung, damit der Tap den Click noch erreicht).
+   Filtermassgeblich sind die
    pro Feld in `_defs()` hinterlegten `units` (erlaubte
    `unit_of_measurement`, z. B. Leistungsfelder nur W/kW) bzw. `domain`
    (z. B. `sun` fuer das Sonnenfeld). Neue Entitäten-Felder brauchen daher

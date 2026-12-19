@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261218d';
+const PVC_VERSION = '20261219a';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -494,7 +494,7 @@ class PvFlowCard extends HTMLElement {
 
 class PvFlowCardEditor extends HTMLElement {
   // HA setzt dem Editor-Element das hass-Objekt (hui-element-editor). Daraus
-  // wird die Entitaets-Auswahlliste (datalist) fuer die Entitaets-Felder gebaut.
+  // wird die Entitaets-Auswahlliste fuer die Entitaets-Felder gebaut.
   set hass(h) {
     this._hass = h;
     this._refreshEntityList();
@@ -675,27 +675,28 @@ class PvFlowCardEditor extends HTMLElement {
     }
   }
 
-  // Entitaets-Auswahllisten aus den in HA vorhandenen Entitaeten bauen. Pro
-  // Feld gibt es eine eigene datalist (pvc-ent-<key>), gefiltert nach den im
-  // Def hinterlegten Moeglichkeiten: `units` = erlaubte unit_of_measurement
-  // (z.B. Leistungsfelder nur W/kW), `domain` = nur Entitaeten dieser Domain
-  // (z.B. sun.* fuer das Sonnenfeld). Laeuft bei jeder hass-Aenderung, baut
-  // aber nur neu, wenn sich die Anzahl der Entitaeten geaendert hat - der
-  // Dialog ist transient, keine Dauerlast. Tippen im Feld filtert nativ.
+  // Entitaets-Auswahllisten aus den in HA vorhandenen Entitaeten bauen, pro
+  // Feld gefiltert nach den im Def hinterlegten Moeglichkeiten: `units` =
+  // erlaubte unit_of_measurement (z.B. Leistungsfelder nur W/kW), `domain` =
+  // nur Entitaeten dieser Domain (z.B. sun.* fuer das Sonnenfeld). Laeuft bei
+  // jeder hass-Aenderung, baut aber nur neu, wenn sich die Anzahl der
+  // Entitaeten geaendert hat - der Dialog ist transient, keine Dauerlast.
+  // Ergebnis liegt in this._entOptions (key -> [{id, name}]). Die Auswahl im
+  // Editor macht die eigene Liste (_openEntDrop/_renderEntDrop), NICHT die
+  // native datalist: Android Chrome und iOS Safari zeigen deren Dropdown
+  // nicht - auf Tablets/Geraeten per Touch waere sonst keine Auswahl moeglich.
   _refreshEntityList() {
     const states = (this._hass && this._hass.states) || null;
     if (!states) return;
     const ids = Object.keys(states);
     if (this._entListCount === ids.length) return;
     this._entListCount = ids.length;
-    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     ids.sort();
     const defs = this._defs();
+    const map = {};
     for (const g of defs.entities) {
       for (const d of g.items) {
-        const dl = this.querySelector('datalist#pvc-ent-' + d.key);
-        if (!dl) continue;
-        let html = '';
+        const list = [];
         for (const id of ids) {
           const st = states[id];
           if (d.domain) {
@@ -705,12 +706,106 @@ class PvFlowCardEditor extends HTMLElement {
             if (!u || d.units.indexOf(u) === -1) continue;
           }
           const fn = st && st.attributes ? st.attributes.friendly_name : null;
-          html += '<option value="' + esc(id) + '">' + (fn ? esc(fn) : '') + '</option>';
+          list.push({ id: id, name: fn || '' });
         }
-        dl.innerHTML = html;
+        map[d.key] = list;
       }
     }
+    this._entOptions = map;
+    // Offene Auswahl nachziehen, falls gerade eine geoeffnet ist
+    if (this._entOpenFor) this._renderEntDrop(this._entOpenFor);
   }
+
+  // ---- Entitaets-Auswahlliste (touch-tauglich) ----
+  // Tap aufs Feld oeffnet die Liste (auf die Feld-Kandidaten gefiltert),
+  // Tippen verfeinert, Tap auf einen Eintrag uebernimmt die Entity-ID sofort.
+  // Pfeiltasten/Enter/Escape steuern zusaetzlich. focusout schliesst die
+  // Liste mit leichter Verzoegerung: beim Tap auf einen Eintrag feuert blur
+  // VOR dem click - ein sofortiges Schliessen wuerde den Tap ungueltig
+  // machen (gerade auf Touch-Geraeten der eigentliche Bug).
+
+  _openEntDrop(inp) {
+    this._closeEntDrops();
+    this._entSel = -1;
+    this._renderEntDrop(inp);
+  }
+
+  _closeEntDrops() {
+    if (this._dropCloseTimer) { clearTimeout(this._dropCloseTimer); this._dropCloseTimer = null; }
+    this._entOpenFor = null;
+    this._entSel = -1;
+    for (const d of this.querySelectorAll('.pvc-drop')) { d.style.display = 'none'; d.innerHTML = ''; }
+  }
+
+  _renderEntDrop(inp) {
+    const key = inp.getAttribute('data-key');
+    const drop = this.querySelector('.pvc-drop[data-for="' + key + '"]');
+    if (!drop) return;
+    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const all = (this._entOptions && this._entOptions[key]) || [];
+    const q = (inp.value || '').trim().toLowerCase();
+    const matches = [];
+    for (const it of all) {
+      if (q && it.id.toLowerCase().indexOf(q) === -1 && it.name.toLowerCase().indexOf(q) === -1) continue;
+      matches.push(it);
+    }
+    let html = '';
+    for (const it of matches.slice(0, 60)) {
+      html += '<div class="pvc-di" data-v="' + esc(it.id) + '" style="padding:8px 10px;cursor:pointer;font-size:13px;line-height:1.3;border-top:1px solid var(--divider-color)">' +
+        '<div style="color:var(--primary-text-color)">' + esc(it.id) + '</div>' +
+        (it.name ? '<div style="color:var(--secondary-text-color);font-size:12px">' + esc(it.name) + '</div>' : '') +
+        '</div>';
+    }
+    if (!matches.length) {
+      html = '<div style="padding:8px 10px;font-size:12px;color:var(--secondary-text-color)">Keine passende Entität - das Feld bleibt frei textbar.</div>';
+    } else if (matches.length > 60) {
+      html += '<div style="padding:6px 10px;font-size:12px;color:var(--secondary-text-color);border-top:1px solid var(--divider-color)">Erste 60 von ' + matches.length + ' Treffern - tippen zum Eingrenzen.</div>';
+    }
+    drop.innerHTML = html;
+    // Platzierung: unter dem Feld; ist unten zu wenig Platz, darueber.
+    const r = inp.getBoundingClientRect();
+    const below = window.innerHeight - r.bottom;
+    if (below < 240 && r.top > below) {
+      drop.style.top = 'auto'; drop.style.bottom = '100%'; drop.style.marginTop = '0'; drop.style.marginBottom = '2px';
+    } else {
+      drop.style.top = '100%'; drop.style.bottom = 'auto'; drop.style.marginTop = '2px'; drop.style.marginBottom = '0';
+    }
+    drop.style.display = 'block';
+    this._entOpenFor = inp;
+    this._entSel = -1;
+  }
+
+  _selectEntItem(inp, el) {
+    const v = el.getAttribute('data-v');
+    if (v == null) return;
+    inp.value = v;
+    this._closeEntDrops();
+    if (!this._draft) this._draft = new Set();
+    this._draft.add(inp);
+    this._commitText(inp); // schreibt den Wert sofort in die Config
+    inp.focus();
+  }
+
+  _moveEntSel(dir) {
+    const inp = this._entOpenFor;
+    if (!inp) return;
+    const drop = this.querySelector('.pvc-drop[data-for="' + inp.getAttribute('data-key') + '"]');
+    if (!drop) return;
+    const items = drop.querySelectorAll('.pvc-di');
+    if (!items.length) return;
+    let i = this._entSel + dir;
+    if (i < 0) i = items.length - 1;
+    if (i >= items.length) i = 0;
+    for (const it of items) it.style.background = '';
+    this._entSel = i;
+    items[i].style.background = 'var(--secondary-background-color)';
+    // Auswahl sichtbare halten
+    const dr = drop.getBoundingClientRect();
+    const er = items[i].getBoundingClientRect();
+    if (er.top < dr.top) drop.scrollTop -= (dr.top - er.top);
+    else if (er.bottom > dr.bottom) drop.scrollTop += (er.bottom - dr.bottom);
+  }
+
 
   _fire() {
     if (!this._config) return;
@@ -730,15 +825,19 @@ class PvFlowCardEditor extends HTMLElement {
       // Feld zeigt nur den GESPEICHERTEN Wert; der Default steht grau als
       // Platzhalter daneben. Leeres Feld => Card nutzt den Default (bzw. den
       // Sprach-Default). Unveraendert bleiben heisst: nichts in die Config schreiben.
-      // Entitaets-Felder (withList) bekommen zusaetzlich eine EIGENE datalist
-      // (pvc-ent-<key>), gefiltert nach Einheit/Domain des Feldes (siehe
-      // _refreshEntityList) - Autocomplete beim Tippen.
+      // Entitaets-Felder (withList) bekommen zusaetzlich eine eigene
+      // Touch-Auswahlliste (data-ent + .pvc-drop; siehe _openEntDrop),
+      // gefiltert nach Einheit/Domain des Feldes (_refreshEntityList).
       const ph = d.dflt || d.hint || '';
-      const listId = withList ? 'pvc-ent-' + d.key : '';
+      const inp = '<input type="text"' + (withList ? ' data-ent="1"' : '') + ' data-kind="' + kind + '" data-key="' + d.key + '" data-dflt="' + esc(d.dflt) + '" value="' + esc(val) + '" placeholder="' + esc(ph) + '" style="' + (withList ? 'width:100%;box-sizing:border-box' : 'flex:1') + ';padding:6px 8px;border:1px solid var(--divider-color);border-radius:6px;background:var(--card-background-color);color:var(--primary-text-color)">'
+      const field = withList
+        ? '<div style="flex:1;position:relative;min-width:0">' + inp +
+          '<div class="pvc-drop" data-for="' + d.key + '" style="display:none;position:absolute;left:0;right:0;z-index:30;max-height:260px;overflow:auto;background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.3)"></div>' +
+          '</div>'
+        : inp;
       return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0">' +
         '<label style="flex:0 0 150px;font-size:13px;color:var(--secondary-text-color)">' + esc(d.label) + '</label>' +
-        '<input type="text"' + (withList ? ' list="' + listId + '"' : '') + ' data-kind="' + kind + '" data-key="' + d.key + '" data-dflt="' + esc(d.dflt) + '" value="' + esc(val) + '" placeholder="' + esc(ph) + '" style="flex:1;padding:6px 8px;border:1px solid var(--divider-color);border-radius:6px;background:var(--card-background-color);color:var(--primary-text-color)">' +
-        (withList ? '<datalist id="' + listId + '"></datalist>' : '') +
+        field +
         '</div>';
     };
     const section = (title, inner) => '<div style="margin:10px 0"><div style="font-weight:600;font-size:14px;margin:6px 0;border-bottom:1px solid var(--divider-color);padding-bottom:4px">' + title + '</div>' + inner + '</div>';
@@ -809,6 +908,8 @@ class PvFlowCardEditor extends HTMLElement {
       if (t.type === 'text') {
         if (!this._draft) this._draft = new Set();
         this._draft.add(t);
+        // Offene Auswahl beim Tippen mitfiltern
+        if (t.getAttribute('data-ent') && this._entOpenFor === t) { this._entSel = -1; this._renderEntDrop(t); }
       }
     };
     // change (Feldwechsel) und Enter uebernehmen den Text aus dem Feld
@@ -817,18 +918,60 @@ class PvFlowCardEditor extends HTMLElement {
       if (t.tagName === 'INPUT' && t.type === 'text') this._commitText(t);
     };
     this.onkeydown = (e) => {
-      if (e.key !== 'Enter') return;
       const t = e.target;
       if (t.tagName !== 'INPUT' || t.type !== 'text') return;
+      // Bei offener Auswahlliste: Pfeile/Enter/Escape steuern die Liste
+      if (this._entOpenFor === t) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); this._moveEntSel(e.key === 'ArrowDown' ? 1 : -1); return; }
+        if (e.key === 'Escape') { e.preventDefault(); this._closeEntDrops(); return; }
+        if (e.key === 'Enter' && this._entSel >= 0) {
+          const drop = this.querySelector('.pvc-drop[data-for="' + t.getAttribute('data-key') + '"]');
+          const el = drop ? drop.querySelectorAll('.pvc-di')[this._entSel] : null;
+          if (el) { e.preventDefault(); this._selectEntItem(t, el); }
+          return;
+        }
+      }
+      if (e.key !== 'Enter') return;
       e.preventDefault();
       this._commitText(t);
+    };
+    // Tap auf ein Entitaets-Feld oeffnet dessen Auswahlliste (funktioniert
+    // auch per Touch); Fokus auf etwas anderes schliesst sie wieder.
+    // focusin/focusout per addEventListener: die on*-Varianten sind fuer
+    // diese Events nicht ueberall verdrahtet (in jsdom gar nicht).
+    this._focusinH = (e) => {
+      const t = e.target;
+      if (t.tagName === 'INPUT' && t.type === 'text' && t.getAttribute('data-ent')) this._openEntDrop(t);
+      else this._closeEntDrops();
+    };
+    this.addEventListener('focusin', this._focusinH);
+    // Schliessen bei Fokusverlust mit Verzoegerung, damit der Tap auf einen
+    // Listeneintrag den Click noch erreicht (blur feuert vor dem click).
+    this._focusoutH = (e) => {
+      const t = e.target;
+      if (!(t.tagName === 'INPUT' && t.type === 'text' && t.getAttribute('data-ent'))) return;
+      if (this._dropCloseTimer) clearTimeout(this._dropCloseTimer);
+      this._dropCloseTimer = setTimeout(() => {
+        this._dropCloseTimer = null;
+        if (this._entOpenFor === t) this._closeEntDrops();
+      }, 400);
+    };
+    this.addEventListener('focusout', this._focusoutH);
+    // Tap/Klick auf einen Listeneintrag uebernimmt die Entity sofort.
+    this.onclick = (e) => {
+      const it = e.target.closest ? e.target.closest('.pvc-di') : null;
+      if (!it) return;
+      const drop = it.parentElement;
+      const inp = this.querySelector('input[data-kind="entities"][data-key="' + drop.getAttribute('data-for') + '"]');
+      if (inp) this._selectEntItem(inp, it);
     };
     // Sicherheitsnetz fuer Browser, die Buttons beim Klick nicht fokussieren
     // (dann gibt es kein blur/change): Ein Klick ausserhalb des Editors nimmt
     // offene Eingaben mit ueber, damit der Speichern-Button sie nicht verliert.
     this._outsideCommit = (e) => {
-      if (!this._draft || this._draft.size === 0) return;
       if (this.contains(e.target)) return;
+      this._closeEntDrops();
+      if (!this._draft || this._draft.size === 0) return;
       for (const t of Array.from(this._draft)) this._commitText(t);
     };
     document.addEventListener('pointerdown', this._outsideCommit, true);
@@ -851,6 +994,9 @@ class PvFlowCardEditor extends HTMLElement {
 
   disconnectedCallback() {
     if (this._outsideCommit) document.removeEventListener('pointerdown', this._outsideCommit, true);
+    if (this._dropCloseTimer) { clearTimeout(this._dropCloseTimer); this._dropCloseTimer = null; }
+    if (this._focusinH) { this.removeEventListener('focusin', this._focusinH); this._focusinH = null; }
+    if (this._focusoutH) { this.removeEventListener('focusout', this._focusoutH); this._focusoutH = null; }
   }
 }
 if (!customElements.get('pv-flow-card')) customElements.define('pv-flow-card', PvFlowCard);

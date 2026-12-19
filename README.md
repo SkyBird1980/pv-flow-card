@@ -44,7 +44,8 @@ ohne Abhängigkeiten (keine Chart-Bibliotheken, reines Vanilla-JS + SVG).
   **Konfigurations-Dialog** der Card (UI in HA). Im
   Dialog lassen sich alle Entitäten-Felder direkt aus einer **Auswahlliste
   der in HA vorhandenen Entitäten** wählen (Autocomplete mit ID + freundlichem
-  Namen) — pro Feld gefiltert auf die passenden Einheiten (Leistungsfelder
+  Namen — auch per Touch auf Tablets/Mobile bedienbar) — pro Feld gefiltert
+  auf die passenden Einheiten (Leistungsfelder
   nur W/kW-Sensoren, Tageserträge kWh/Wh, SoC/Autarkie in %, Hz, V;
   beim Sonnenfeld nur `sun.*`-Entitäten).
 - **Sprachwahl**: Alle Pfeil-Texte, Statusmeldungen und Default-Beschriftungen
@@ -108,8 +109,8 @@ Zwei Wege, identisches Ergebnis:
 1. **Konfigurations-Dialog** (empfohlen): Card bearbeiten → im Dialog
    Reiter „Optionen“, „Entitäten“ und „Beschriftungen“ pflegen.
    - **Entitäten-Felder** bieten eine Auswahlliste aller in HA vorhandenen
-     Entitäten (Autocomplete: tippen zum Filtern; angezeigt werden
-     Entity-ID und freundlicher Name).
+     Entitäten (tippen zum Filtern; auch per Touch auf Tablets/Mobile
+     bedienbar; angezeigt werden Entity-ID und freundlicher Name).
    - **Leere Felder** zeigen den jeweiligen Default nur als grauen
      Platzhalter — es wird nichts in die Config geschrieben. Eingaben werden
      beim Verlassen des Feldes (Tab/Wechsel), per Enter oder Klick außerhalb
