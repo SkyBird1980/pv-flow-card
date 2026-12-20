@@ -51,6 +51,10 @@ ohne Abhängigkeiten (keine Chart-Bibliotheken, reines Vanilla-JS + SVG).
   auf die passenden Einheiten (Leistungsfelder
   nur W/kW-Sensoren, Tageserträge kWh/Wh, SoC/Autarkie in %, Hz, V;
   beim Sonnenfeld nur `sun.*`-Entitäten).
+- **Versionsanzeige im Editor**: Der Konfigurations-Dialog zeigt am Ende
+  die laufende Card-Version (`pv-flow-card v…`) — nach einem Update über
+  den HA-Marktplatz sofort prüfbar, welche Version tatsächlich
+  ausgeliefert wird
 - **Sprachwahl**: Alle Pfeil-Texte, Statusmeldungen und Default-Beschriftungen
   wahlweise **Deutsch (Standard)** oder **Englisch** (`language: de|en`) — auch
   im Konfigurations-Dialog umschaltbar; Zahlen- und Datumsformate folgen der

@@ -1,5 +1,5 @@
 // Versionsstand der Card — hilft beim Debugging (Browser-Konsole: pvFlowCardVersion)
-const PVC_VERSION = '20261219k';
+const PVC_VERSION = '20261220a';
 window.pvFlowCardVersion = PVC_VERSION;
 
 // Mehrsprachigkeit: cfg.language = 'de' (Standard) oder 'en'. Beeinflusst alle
@@ -949,6 +949,10 @@ class PvFlowCardEditor extends HTMLElement {
       lblHtml += section(g.cat, inner);
     }
     html += section('Beschriftungen', lblHtml);
+    // Versions-Zeile am Editor-Ende: zeigt die laufende Card-Version als
+    // Update-Check (der HA-Service-Worker cached /local/-Dateien bis 24 h,
+    // ein Marktplatz-Pull ist daher nicht immer sofort sichtbar).
+    html += '<div style="margin:14px 0 2px;text-align:right;font-size:11px;color:var(--secondary-text-color)">pv-flow-card v' + PVC_VERSION + '</div>';
     html += '</div>';
     this.innerHTML = html;
     // Entitaets-Auswahlliste (falls hass schon da ist) Fuellen; Count zuruecksetzen,

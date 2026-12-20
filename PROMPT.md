@@ -554,6 +554,11 @@ Drei Sektionen (Überschrift + Trennlinie):
    `row('entities', def, gespeicherterWert, true)`.
 3. **Beschriftungen:** pro Gruppe via `row('labels', def, gespeicherterWert)`.
 
+Am Ende (nach den Sektionen) folgt eine **Versions-Zeile**: statischer
+Text `pv-flow-card v<PVC_VERSION>`, rechtsbuendig, 11 px, Sekundaerfarbe
+— Update-Check nach Marktplatz-Pull (der HA-Service-Worker cached
+`/local/`-Dateien bis 24 h). Kein Event-Handler, keine Config-Wirkung.
+
 `row(kind, d, val, withList)`: Flex-Zeile = Label (flex 0 0 150px, 13px,
 Sekundärfarbe) + Eingabe. Text-Input mit `data-kind`, `data-key`,
 `data-dflt`, `value` = **gespeicherter** Wert (leer wenn keiner),
@@ -811,5 +816,7 @@ unbenutzbar (Bug-Historie v20261219a–d).
 - [ ] `grid_invert` dreht das Netz-Vorzeichen.
 - [ ] `getCardSize()` aus `aspect`; `getConfigElement`/`getStubConfig`
       gesetzt; Registrierung geguardet + `window.customCards` (3./4.).
+- [ ] Editor-Ende: Versions-Zeile `pv-flow-card v…` aus
+      `PVC_VERSION` (9.3).
 - [ ] `node --check` grün; Smoke-Tests (Editor + Animation A/B) grün;
       `PVC_VERSION` gebumpt; Release-Notes geschrieben.
