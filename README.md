@@ -262,6 +262,12 @@ SVG neu (`innerHTML`). CSS-Keyframe-Animationen starten dabei **immer von vorn**
 Dauer-Animationen (Sonnendrehung, Wolken, Dash-Fluss der Pfeile) laufen deshalb per `requestAnimationFrame`
 mit in der Instanz gehaltenen Zählern (`_rot`, `_cloudT`, `_flowT`).
 
+## Changelog
+
+Der komplette Versionsverlauf (neueste zuerst) steht in
+[`changelog.md`](changelog.md); die Details jeder Version in
+[`release_notes/`](release_notes/).
+
 ## Lizenz
 
 MIT
